@@ -47,13 +47,14 @@
      align-items: center;
      justify-content: center;
      font-size: 17px;
-     transition: 0.2s ease;
+     transition: 0.1s ease;
 }
 .toggletab a:hover{
      text-decoration: none;
 }
 .active{
-     background-color: rgb(233, 198, 146);
+     color: white;
+     background-color:rgb(165, 14, 14);
 }
 
 .auth-form{
