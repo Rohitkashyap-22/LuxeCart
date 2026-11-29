@@ -1,8 +1,10 @@
-import { useState } from 'react';
 import { Link, useNavigate } from "react-router-dom";
+import { useState, useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 import "./Navbar.css";
 
   const Navbar = () => {
+    const { user, logout } = useContext(AuthContext);
     const navigate = useNavigate();
     const [inp, setInp] = useState("");
 
@@ -32,11 +34,29 @@ import "./Navbar.css";
               value={inp}
               onChange={handleChange}
             />
-            <button type='submit'>Search</button>
+            <button type="submit">Search</button>
           </form>
 
           <Link to="/cart">Cart</Link>
-          <Link to="/login">Login</Link>
+
+          {/* login button */}
+
+          {user ? (
+            <>
+              <span>Hi, {user.fullname}</span>
+              <button
+                onClick={() => {
+                  logout();
+                  navigate("/");
+                }}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link to="/login">Login</Link>
+          )}
+          
         </div>
       </nav>
     );

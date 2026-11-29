@@ -1,10 +1,12 @@
-import { useState } from "react";
 import "./Auth.css";
 import { Link, useNavigate } from "react-router-dom";
+import { useState, useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 const Auth = ({ isLogin }) => {
   const navigate = useNavigate();
-
+  const { login } = useContext(AuthContext);
+  
   const [registerData, setRegisterData] = useState({
     fullname: "",
     email: "",
@@ -40,14 +42,11 @@ const Auth = ({ isLogin }) => {
       alert("Invalid email or password");
       return;
     }
-
-    localStorage.setItem(
-      "loggedInUser",
-      JSON.stringify({
-        fullname: matchedUser.fullname,
-        email: matchedUser.email,
-      }),
-    );
+// using login fxn from context 
+    login({
+      fullname: matchedUser.fullname,
+      email: matchedUser.email,
+    });
 
     alert("Login successful!");
     navigate("/");
