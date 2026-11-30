@@ -1,11 +1,13 @@
 import "./Auth.css";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 
 const Auth = ({ isLogin }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useContext(AuthContext);
+  
   
   const [registerData, setRegisterData] = useState({
     fullname: "",
@@ -42,14 +44,17 @@ const Auth = ({ isLogin }) => {
       alert("Invalid email or password");
       return;
     }
-// using login fxn from context 
+
+    // using login fxn from context 
     login({
       fullname: matchedUser.fullname,
       email: matchedUser.email,
     });
 
     alert("Login successful!");
-    navigate("/");
+    const redirectTo = location.state?.from || "/";
+    navigate(redirectTo, { replace: true });
+
   };
 
   const handleRegisterSubmit = (e) => {

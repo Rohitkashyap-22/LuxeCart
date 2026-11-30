@@ -17,7 +17,7 @@ import ProductDetails from "./pages/ProductDetails";
 import OrderSuccess from "./pages/OrderSuccess";
 import { CartProvider } from "./context/CartContext";
 import { AuthProvider } from "./context/AuthContext";
-
+import ProtectedRoute from "./components/ProtectedRoute";
 
 
 function App() {
@@ -40,7 +40,14 @@ function App() {
               <Route path="/login" element={<Auth isLogin={true} />} />
               <Route path="/register" element={<Auth isLogin={false} />} />
               <Route path="order-success" element={<OrderSuccess />} />
-              <Route path="/admin" element={<AdminLayout />}>
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute>
+                    <AdminLayout />
+                  </ProtectedRoute>
+                }
+              >
                 <Route index element={<Dashboard />} />
                 <Route path="products" element={<AdminProducts />} />
                 <Route path="orders" element={<AdminOrders />} />
@@ -51,6 +58,7 @@ function App() {
             </Routes>
 
             <Footer />
+            
           </div>
         </CartProvider>
       </BrowserRouter>
