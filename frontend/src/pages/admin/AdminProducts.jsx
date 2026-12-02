@@ -7,31 +7,87 @@ const AdminProducts = () => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("allCategory");
   const [stock, setStock] = useState("allStock");
+  const [showForm, setShowForm] = useState(false);
+
+  const [itemDetails, setItemDetails] = useState({
+    name: "",
+    price: "",
+    stock: "",
+    image: "",
+    category: "",
+  });
+
+  const handleForm = (e) => {
+    setItemDetails({
+      ...itemDetails,
+      [e.target.name]: e.target.value,
+    });
+  };
 
   const handleSearch = (e) => {
-    setSearch(e.target.value)
-  }
-  const handleCategory = (e) => {
-    setCategory(e.target.value)
-  }
-  const handleStock = (e) => {
-    setStock(e.target.value)    
-  }
-  
-  const filteredProducts = productList.filter((item)=>{
+    setSearch(e.target.value);
+  };
 
-    const matchSearch = item.name.toLowerCase().includes(search.trim().toLowerCase());
-    const matchCategory = (category === "allCategory" || item.category === category);
-    const matchStock = (
-      stock === "available" && item.stock > 0 || 
-      stock === "unavailable" && item.stock === 0 || 
-      stock==="allStock" 
-    );
+  const handleCategory = (e) => {
+    setCategory(e.target.value);
+  };
+
+  const handleStock = (e) => {
+    setStock(e.target.value);
+  };
+
+  const filteredProducts = productList.filter((item) => {
+    const matchSearch = item.name
+      .toLowerCase()
+      .includes(search.trim().toLowerCase());
+
+    const matchCategory =
+      category === "allCategory" || item.category === category;
+
+    const matchStock =
+      (stock === "available" && item.stock > 0) ||
+      (stock === "unavailable" && item.stock === 0) ||
+      stock === "allStock";
 
     return matchSearch && matchCategory && matchStock;
   });
 
+  const deleteProduct = (deleteID) => {
+    const newProducts = productList.filter((item) => item.id !== deleteID);
+    setProductList(newProducts);
+  };
 
+  const addProduct = () => {
+    setShowForm(!showForm);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const newProduct = {
+      ...itemDetails,
+      id: Math.max(0, ...productList.map((item) => item.id)) + 1,
+      price: Number(itemDetails.price),
+      stock: Number(itemDetails.stock),
+    };
+    setProductList([...productList, newProduct]);
+
+    // clear form
+    setItemDetails({
+      name: "",
+      price: "",
+      stock: "",
+      image: "",
+      category: "",
+    });
+    setShowForm(false);
+  };
+
+  const editProduct = (product) => {
+    // Edit functionality implemantation later
+  };
+
+  const inStock = productList.filter((item) => item.stock > 0).length;
+  const outOfStock = productList.filter((item) => item.stock === 0).length;
 
   return (
     <div className="products-page">
@@ -41,10 +97,71 @@ const AdminProducts = () => {
           <p>Manage your store products</p>
         </div>
 
-        <button> + Add Product </button>
+        <button onClick={addProduct}>+ Add Product</button>
       </div>
 
       {/* ADD PRODUCT FORM */}
+      {showForm && (
+        <form onSubmit={handleSubmit}>
+          <input
+            type="text"
+            name="name"
+            id="name"
+            placeholder="Product Name"
+            value={itemDetails.name}
+            onChange={handleForm}
+            required
+          />
+
+          <input
+            type="number"
+            name="price"
+            id="price"
+            placeholder="Price"
+            value={itemDetails.price}
+            onChange={handleForm}
+            min="0"
+            required
+          />
+
+          <input
+            type="number"
+            name="stock"
+            id="stock"
+            placeholder="Stock Quantity"
+            value={itemDetails.stock}
+            onChange={handleForm}
+            min="0"
+            required
+          />
+
+          <input
+            type="text"
+            name="image"
+            id="image"
+            placeholder="Product Image URL"
+            value={itemDetails.image}
+            onChange={handleForm}
+            required
+          />
+
+          <select
+            name="category"
+            id="category"
+            value={itemDetails.category}
+            onChange={handleForm}
+            required
+          >
+            <option value="" disabled>Select Category</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Footwear">Footwear</option>
+          </select>
+
+          <button type="submit">Add Product</button>
+          <button type="button" onClick={addProduct}>Cancel</button>
+        </form>
+      )}
 
       <div className="product-stats">
         <div className="stat-card">
@@ -54,12 +171,12 @@ const AdminProducts = () => {
 
         <div className="stat-card">
           <p>In Stock</p>
-          <h3>{90}</h3>
+          <h3>{inStock}</h3>
         </div>
 
         <div className="stat-card">
           <p>Out of Stock</p>
-          <h3>{10}</h3>
+          <h3>{outOfStock}</h3>
         </div>
       </div>
 
@@ -74,14 +191,24 @@ const AdminProducts = () => {
         />
 
         <div className="filters">
-          <select name="category" id="category" value={category} onChange={handleCategory}>
+          <select
+            name="category"
+            id="category-filter"
+            value={category}
+            onChange={handleCategory}
+          >
             <option value="allCategory">All Categories</option>
             <option value="Accessories">Accessories</option>
             <option value="Clothing">Clothing</option>
             <option value="Footwear">Footwear</option>
           </select>
 
-          <select name="stock" id="stock" value={stock} onChange={handleStock}>
+          <select
+            name="stock"
+            id="stock-filter"
+            value={stock}
+            onChange={handleStock}
+          >
             <option value="allStock">All Stock</option>
             <option value="available">In Stock</option>
             <option value="unavailable">Out of Stock</option>
@@ -103,29 +230,34 @@ const AdminProducts = () => {
           </thead>
 
           <tbody>
-            {filteredProducts.map((elem) => (
-              <tr key={elem.id}>
-                <td>
-                  <div className="product-info">
-                    <img src={elem.image} alt={elem.name} />
-                    <span>{elem.name}</span>
-                  </div>
-                </td>
+            {filteredProducts.length > 0 ? (
+              filteredProducts.map((elem) => (
+                <tr key={elem.id}>
+                  <td>
+                    <div className="product-info">
+                      <img src={elem.image} alt={elem.name} />
+                      <span>{elem.name}</span>
+                    </div>
+                  </td>
 
-                <td>{elem.category}</td>
-                <td>${elem.price}</td>
-                <td>{elem.stock}</td>
-                <td>{elem.stock > 0 ? "In Stock" : "Out of Stock"}</td>
+                  <td>{elem.category}</td>
+                  <td>${elem.price}</td>
+                  <td>{elem.stock}</td>
+                  <td>{elem.stock > 0 ? "In Stock" : "Out of Stock"}</td>
 
-                <td className="actions">
-                  <button onClick={(e) => editProduct(e)}> Edit </button>
-                  <button onClick={() => deleteProduct(elem.id)}>
-                    {" "}
-                    Delete{" "}
-                  </button>
-                </td>
+                  <td className="actions">
+                    <button onClick={() => editProduct(elem)}>Edit</button>
+                    <button onClick={() => deleteProduct(elem.id)}>
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="6">No products found.</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
