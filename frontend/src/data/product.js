@@ -5,6 +5,7 @@ export const products = [
     category: "Accessories",
     price: 799,
     image: "/products/Bangles.jpg",
+    stock: 25,
   },
   {
     id: 2,
@@ -12,6 +13,7 @@ export const products = [
     category: "Accessories",
     price: 999,
     image: "/products/Bracelete.jpg",
+    stock: 0,
   },
   {
     id: 3,
@@ -19,6 +21,7 @@ export const products = [
     category: "Accessories",
     price: 1599,
     image: "/products/Handbag.jpg",
+    stock: 12,
   },
   {
     id: 4,
@@ -26,6 +29,7 @@ export const products = [
     category: "Accessories",
     price: 499,
     image: "/products/scarf.jpg",
+    stock: 8,
   },
   {
     id: 5,
@@ -33,6 +37,7 @@ export const products = [
     category: "Clothing",
     price: 1299,
     image: "/products/Shirt.jpg",
+    stock: 15,
   },
   {
     id: 6,
@@ -40,6 +45,7 @@ export const products = [
     category: "Footwear",
     price: 2499,
     image: "/products/Shoes.jpg",
+    stock: 0,
   },
   {
     id: 7,
@@ -47,73 +53,6 @@ export const products = [
     category: "Accessories",
     price: 2999,
     image: "/products/Watch.jpg",
-  },
-];
-
-export const orderItems = [
-  {
-    id: 1,
-    name: "Bangles",
-    price: 799,
-    image: "/products/Bangles.jpg",
-    quantity: 2,
-  },
-  {
-    id: 2,
-    name: "Bracelete",
-    price: 999,
-    image: "/products/Bracelete.jpg",
-    quantity: 1,
-  },
-  {
-    id: 3,
-    name: "Handbag",
-    price: 1499,
-    image: "/products/Handbag.jpg",
-    quantity: 1,
-  },
-];
-
-
-export const cartItems = [
-  {
-    id: 1,
-    name: "Bangles",
-    category: "Accessories",
-    price: 799,
-    image: "/products/Bangles.jpg",
-    quantity: 2,
-  },
-  {
-    id: 2,
-    name: "Bracelete",
-    category: "Accessories",
-    price: 999,
-    image: "/products/Bracelete.jpg",
-    quantity: 1,
-  },
-  {
-    id: 3,
-    name: "Handbag",
-    category: "Fashion",
-    price: 1499,
-    image: "/products/Handbag.jpg",
-    quantity: 1,
-  },
-  {
-    id: 4,
-    name: "Scarf",
-    category: "Fashion",
-    price: 599,
-    image: "/products/scarf.jpg",
-    quantity: 2,
-  },
-  {
-    id: 5,
-    name: "Shoes",
-    category: "Footwear",
-    price: 1999,
-    image: "/products/Shoes.jpg",
-    quantity: 1,
+    stock: 10,
   },
 ];
