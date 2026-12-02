@@ -179,3 +179,107 @@
   background-color: rgb(190, 75, 75);
   color: white;
 }
+
+
+/* ---------------------------------------ADD PRODUCT FORM----------------------------------------- */
+/* ADD PRODUCT FORM */
+.products-page form {
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  background: #fff;
+  padding: 25px;
+  margin: 20px 0;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  background-color: #f5dee9;
+  border: 1px solid #e4cbc0;
+}
+
+/* FORM HEADING */
+.form-heading {
+  grid-column: 1 / -1;
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+  padding-bottom: 16px;
+  text-decoration: underline;
+}
+
+/* INPUTS */
+.products-page form input,
+.products-page form select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 14px;
+  color: #333;
+  background: #fff;
+  outline: none;
+}
+
+.products-page form input:focus,
+.products-page form select:focus {
+  border-color: #7b263a;
+}
+
+/* FORM BUTTON SECTION */
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid #d0cccc;
+  padding-top: 18px;
+  margin-top: 5px;
+}
+
+.form-actions button {
+  padding: 11px 24px;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+/* CANCEL */
+.form-actions button[type="button"] {
+  background: #f1eeee;
+  color: #555;
+}
+
+.form-actions button[type="button"]:hover {
+  background: #e5e0e0;
+}
+
+/* ADD PRODUCT */
+.form-actions button[type="submit"] {
+  background: #811621;
+  color: #fff;
+}
+
+.form-actions button[type="submit"]:hover {
+  background: #1f6b3d;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .products-page form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .products-page form {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+}

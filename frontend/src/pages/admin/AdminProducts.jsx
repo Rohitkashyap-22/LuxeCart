@@ -103,63 +103,27 @@ const AdminProducts = () => {
       {/* ADD PRODUCT FORM */}
       {showForm && (
         <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            name="name"
-            id="name"
-            placeholder="Product Name"
-            value={itemDetails.name}
-            onChange={handleForm}
-            required
-          />
+          <h3 className="form-heading">Add New Product</h3>
 
-          <input
-            type="number"
-            name="price"
-            id="price"
-            placeholder="Price"
-            value={itemDetails.price}
-            onChange={handleForm}
-            min="0"
-            required
-          />
+          <input type="text" name="name" id="name" placeholder="Product Name" value={itemDetails.name} onChange={handleForm} required />
 
-          <input
-            type="number"
-            name="stock"
-            id="stock"
-            placeholder="Stock Quantity"
-            value={itemDetails.stock}
-            onChange={handleForm}
-            min="0"
-            required
-          />
+          <input type="number" name="price" id="price" placeholder="Price" value={itemDetails.price} onChange={handleForm} min="0" required />
 
-          <input
-            type="text"
-            name="image"
-            id="image"
-            placeholder="Product Image URL"
-            value={itemDetails.image}
-            onChange={handleForm}
-            required
-          />
+          <input type="number" name="stock" id="stock" placeholder="Stock Quantity" value={itemDetails.stock} onChange={handleForm} min="0" required />
 
-          <select
-            name="category"
-            id="category"
-            value={itemDetails.category}
-            onChange={handleForm}
-            required
-          >
+          <input type="text" name="image" id="image" placeholder="Product Image URL" value={itemDetails.image} onChange={handleForm} required />
+
+          <select name="category" id="category" value={itemDetails.category} onChange={handleForm} required>
             <option value="" disabled>Select Category</option>
             <option value="Accessories">Accessories</option>
             <option value="Clothing">Clothing</option>
             <option value="Footwear">Footwear</option>
           </select>
 
-          <button type="submit">Add Product</button>
-          <button type="button" onClick={addProduct}>Cancel</button>
+          <div className="form-actions">
+            <button type="button" onClick={addProduct}>Cancel</button>
+            <button type="submit">Add Product</button>
+          </div>
         </form>
       )}
 
