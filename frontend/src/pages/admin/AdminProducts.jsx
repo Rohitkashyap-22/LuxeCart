@@ -8,7 +8,7 @@ const AdminProducts = () => {
   const [category, setCategory] = useState("allCategory");
   const [stock, setStock] = useState("allStock");
   const [showForm, setShowForm] = useState(false);
-
+  const [editID, setEditID] = useState(null)
   const [itemDetails, setItemDetails] = useState({
     name: "",
     price: "",
@@ -18,60 +18,42 @@ const AdminProducts = () => {
   });
 
   const handleForm = (e) => {
-    setItemDetails({
-      ...itemDetails,
+    setItemDetails((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    });
+    }));
   };
 
   const handleSearch = (e) => {
     setSearch(e.target.value);
   };
-
   const handleCategory = (e) => {
     setCategory(e.target.value);
   };
-
   const handleStock = (e) => {
     setStock(e.target.value);
   };
 
   const filteredProducts = productList.filter((item) => {
-    const matchSearch = item.name
-      .toLowerCase()
-      .includes(search.trim().toLowerCase());
-
-    const matchCategory =
-      category === "allCategory" || item.category === category;
-
+    const matchSearch = item.name.toLowerCase().includes(search.trim().toLowerCase());
+    const matchCategory = category === "allCategory" || item.category === category;
     const matchStock =
       (stock === "available" && item.stock > 0) ||
       (stock === "unavailable" && item.stock === 0) ||
       stock === "allStock";
-
     return matchSearch && matchCategory && matchStock;
   });
 
   const deleteProduct = (deleteID) => {
+    if (editID === deleteID) {
+      clearForm();
+    }
     const newProducts = productList.filter((item) => item.id !== deleteID);
     setProductList(newProducts);
   };
 
-  const addProduct = () => {
-    setShowForm(!showForm);
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const newProduct = {
-      ...itemDetails,
-      id: Math.max(0, ...productList.map((item) => item.id)) + 1,
-      price: Number(itemDetails.price),
-      stock: Number(itemDetails.stock),
-    };
-    setProductList([...productList, newProduct]);
-
-    // clear form
+  
+  const clearForm = () => {
     setItemDetails({
       name: "",
       price: "",
@@ -80,10 +62,40 @@ const AdminProducts = () => {
       category: "",
     });
     setShowForm(false);
+    setEditID(null);
+  };
+  const addProduct = () => {
+    clearForm();
+    setShowForm(true);
+  };
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    let itemID = editID === null ? Math.max(0, ...productList.map((item) => item.id)) + 1 : editID;
+
+    const newProduct = {
+      ...itemDetails,
+      id: itemID,
+      price: Number(itemDetails.price),
+      stock: Number(itemDetails.stock),
+    };
+
+
+    // regenreate the edited list preserving the order of products in table.
+    if (editID === null) {
+      setProductList([...productList, newProduct]);
+    } 
+    else {
+      const editedList =  productList.map((item) => item.id === editID ? newProduct : item)
+      setProductList(editedList);
+    }
+    clearForm();
   };
 
   const editProduct = (product) => {
-    // Edit functionality implemantation later
+    setShowForm(true);
+    setEditID(product.id)
+    setItemDetails({...product})
   };
 
   const inStock = productList.filter((item) => item.stock > 0).length;
@@ -103,7 +115,9 @@ const AdminProducts = () => {
       {/* ADD PRODUCT FORM */}
       {showForm && (
         <form onSubmit={handleSubmit}>
-          <h3 className="form-heading">Add New Product</h3>
+          <h3 className="form-heading">
+            {editID !== null ? "Update Product Details" : "Add Product Details"}
+          </h3>
 
           <input type="text" name="name" id="name" placeholder="Product Name" value={itemDetails.name} onChange={handleForm} required />
 
@@ -111,7 +125,7 @@ const AdminProducts = () => {
 
           <input type="number" name="stock" id="stock" placeholder="Stock Quantity" value={itemDetails.stock} onChange={handleForm} min="0" required />
 
-          <input type="text" name="image" id="image" placeholder="Product Image URL" value={itemDetails.image} onChange={handleForm} required />
+          <input type="url" name="image" id="image" placeholder="Product Image URL" value={itemDetails.image} onChange={handleForm} required />
 
           <select name="category" id="category" value={itemDetails.category} onChange={handleForm} required>
             <option value="" disabled>Select Category</option>
@@ -121,8 +135,11 @@ const AdminProducts = () => {
           </select>
 
           <div className="form-actions">
-            <button type="button" onClick={addProduct}>Cancel</button>
-            <button type="submit">Add Product</button>
+            <button type="button" onClick={clearForm}>Cancel</button>
+            {editID !== null 
+                ? <button type="submit">Update Product</button>
+                : <button type="submit">Add Product</button>
+            }
           </div>
         </form>
       )}
@@ -194,34 +211,35 @@ const AdminProducts = () => {
           </thead>
 
           <tbody>
-            {filteredProducts.length > 0 ? (
-              filteredProducts.map((elem) => (
-                <tr key={elem.id}>
-                  <td>
-                    <div className="product-info">
-                      <img src={elem.image} alt={elem.name} />
-                      <span>{elem.name}</span>
-                    </div>
-                  </td>
+            {filteredProducts.length > 0 
+              ? (
+                filteredProducts.map((elem) => (
+                  <tr key={elem.id}>
+                    <td>
+                      <div className="product-info">
+                        <img src={elem.image} alt={elem.name} />
+                        <span>{elem.name}</span>
+                      </div>
+                    </td>
 
-                  <td>{elem.category}</td>
-                  <td>${elem.price}</td>
-                  <td>{elem.stock}</td>
-                  <td>{elem.stock > 0 ? "In Stock" : "Out of Stock"}</td>
+                    <td>{elem.category}</td>
+                    <td>${elem.price}</td>
+                    <td>{elem.stock}</td>
+                    <td>{elem.stock > 0 ? "In Stock" : "Out of Stock"}</td>
 
-                  <td className="actions">
-                    <button onClick={() => editProduct(elem)}>Edit</button>
-                    <button onClick={() => deleteProduct(elem.id)}>
-                      Delete
-                    </button>
-                  </td>
+                    <td className="actions">
+                      <button onClick={() => editProduct(elem)}>Edit</button>
+                      <button onClick={() => deleteProduct(elem.id)}>Delete</button>
+                    </td>
+                  </tr>
+                ))
+              ) 
+            : (
+                <tr>
+                  <td colSpan="6">No products found.</td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="6">No products found.</td>
-              </tr>
-            )}
+              )
+            }
           </tbody>
         </table>
       </div>
