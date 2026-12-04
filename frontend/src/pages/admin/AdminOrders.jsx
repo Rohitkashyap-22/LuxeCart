@@ -1,81 +1,66 @@
-const orders = [
-  {
-    orderId: "1001",
-    customer: "Rahul Sharma",
-    date: "24 Nov 2026",
-    items: 2,
-    amount: 799,
-    status: "Delivered",
-  },
-  {
-    orderId: "1001",
-    customer: "Rahul Sharma",
-    date: "24 Nov 2026",
-    items: 2,
-    amount: 799,
-    status: "Delivered",
-  },
-  {
-    orderId: "1002",
-    customer: "Aman Verma",
-    date: "23 Nov 2026",
-    items: 1,
-    amount: 999,
-    status: "Pending",
-  },
-  {
-    orderId: "1003",
-    customer: "Priya Singh",
-    date: "22 Nov 2026",
-    items: 3,
-    amount: 1499,
-    status: "Shipped",
-  },
-  {
-    orderId: "1004",
-    customer: "Neha Gupta",
-    date: "21 Nov 2026",
-    items: 2,
-    amount: 2598,
-    status: "Processing",
-  },
-  {
-    orderId: "1005",
-    customer: "Vikas Kumar",
-    date: "20 Nov 2026",
-    items: 1,
-    amount: 1999,
-    status: "Cancelled",
-  },
-  {
-    orderId: "1006",
-    customer: "Anjali Mehta",
-    date: "19 Nov 2026",
-    items: 2,
-    amount: 2098,
-    status: "Delivered",
-  },
-  {
-    orderId: "1007",
-    customer: "Karan Malhotra",
-    date: "18 Nov 2026",
-    items: 1,
-    amount: 599,
-    status: "Shipped",
-  },
-  {
-    orderId: "1008",
-    customer: "Sneha Joshi",
-    date: "17 Nov 2026",
-    items: 3,
-    amount: 4297,
-    status: "Pending",
-  },
-];
-
 import "./AdminOrders.css";
+import { Link } from "react-router-dom";
+import { orders } from "../../data/product";
+import { useState } from "react";
 
 const AdminOrders = () => {
+  const [orderList, setOrderList] = useState(orders);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("allStatus");
+  const [dateFilter, setDateFilter] = useState("allDates");
+
+  const handleSearch = (e) => { setSearch(e.target.value) };
+  const handleStatus = (e) => { setStatusFilter(e.target.value) };
+  const handleDateFilter = (e) => { setDateFilter(e.target.value) };
+
+  // Format date as YYYY-MM-DD
+  const formatDate = (date) => {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  };
+
+  // Date calculations
+  const today = new Date();
+  const todayString = formatDate(today);
+
+  const last7Days = new Date();
+  last7Days.setDate(today.getDate() - 7);
+
+  const last30Days = new Date();
+  last30Days.setDate(today.getDate() - 30);
+
+  const last7DaysString = formatDate(last7Days);
+  const last30DaysString = formatDate(last30Days);
+
+  // Search and filters
+  const filteredOrders = orderList.filter((order) => {
+    const searchKey = search.trim().toLowerCase();
+
+    const matchSearch =
+      order.orderId.toLowerCase().includes(searchKey) ||
+      order.customer.toLowerCase().includes(searchKey);
+
+    const matchStatus =
+      statusFilter === "allStatus" ||
+      (order.status === "Pending" && statusFilter === "pending") ||
+      (order.status === "Processing" && statusFilter === "processing") ||
+      (order.status === "Shipped" && statusFilter === "shipped") ||
+      (order.status === "Delivered" && statusFilter === "delivered") ||
+      (order.status === "Cancelled" && statusFilter === "cancelled");
+
+    const matchDate =
+      dateFilter === "allDates" ||
+      (dateFilter === "today" && order.date === todayString) ||
+      (dateFilter === "last-7-days" && order.date >= last7DaysString && order.date <= todayString) ||
+      (dateFilter === "last-30-days" && order.date >= last30DaysString && order.date <= todayString);
+
+    return matchSearch && matchStatus && matchDate;
+  });
+
+  // Statistics
+  const pending = orderList.filter((order) => order.status === "Pending").length;
+  const processing = orderList.filter((order) => order.status === "Processing").length;
+  const delivered = orderList.filter((order) => order.status === "Delivered").length;
+
   return (
     <div className="orders-page">
       {/* Page Heading */}
@@ -84,26 +69,26 @@ const AdminOrders = () => {
         <p>Manage and track all customer orders</p>
       </div>
 
-      {/* order Summary */}
+      {/* Order Summary */}
       <div className="orders-stats">
         <div className="orders-stat-card">
           <p>Total Orders</p>
-          <h3>8</h3>
+          <h3>{orderList.length}</h3>
         </div>
 
         <div className="orders-stat-card">
           <p>Pending</p>
-          <h3>2</h3>
+          <h3>{pending}</h3>
         </div>
 
         <div className="orders-stat-card">
           <p>Processing</p>
-          <h3>1</h3>
+          <h3>{processing}</h3>
         </div>
 
         <div className="orders-stat-card">
           <p>Delivered</p>
-          <h3>2</h3>
+          <h3>{delivered}</h3>
         </div>
       </div>
 
@@ -114,10 +99,18 @@ const AdminOrders = () => {
           name="orders-search"
           id="orders-search"
           placeholder="Search Order ID or Customer..."
+          value={search}
+          onChange={handleSearch}
         />
+
         <div className="orders-sort">
-          <select name="status" id="status" defaultValue="">
-            <option value="">All Status</option>
+          <select
+            name="status"
+            id="status"
+            value={statusFilter}
+            onChange={handleStatus}
+          >
+            <option value="allStatus">All Status</option>
             <option value="pending">Pending</option>
             <option value="processing">Processing</option>
             <option value="shipped">Shipped</option>
@@ -125,8 +118,13 @@ const AdminOrders = () => {
             <option value="cancelled">Cancelled</option>
           </select>
 
-          <select name="dates" id="dates" defaultValue="">
-            <option value="">All Dates</option>
+          <select
+            name="dates"
+            id="dates"
+            value={dateFilter}
+            onChange={handleDateFilter}
+          >
+            <option value="allDates">All Dates</option>
             <option value="today">Today</option>
             <option value="last-7-days">Last 7 Days</option>
             <option value="last-30-days">Last 30 Days</option>
@@ -134,7 +132,7 @@ const AdminOrders = () => {
         </div>
       </div>
 
-      {/* Products Table */}
+      {/* Orders Table */}
       <div className="order-table-container">
         <table className="order-table">
           <thead>
@@ -150,17 +148,25 @@ const AdminOrders = () => {
           </thead>
 
           <tbody>
-            {orders.map((elem) => (
-              <tr key={elem.orderId}>
-                <td>{elem.orderId}</td>
-                <td>{elem.customer}</td>
-                <td>{elem.date}</td>
-                <td>{elem.items}</td>
-                <td>{elem.amount}</td>
-                <td>{elem.status}</td>
-                <td><button>View</button></td>
+            {filteredOrders.length > 0 ? (
+              filteredOrders.map((elem) => (
+                <tr key={elem.orderId}>
+                  <td>{elem.orderId}</td>
+                  <td>{elem.customer}</td>
+                  <td>{elem.date}</td>
+                  <td>{elem.items}</td>
+                  <td>{elem.amount}</td>
+                  <td>{elem.status}</td>
+                  <td>
+                    <Link to={`/admin/orders/${elem.orderId}`}>View</Link>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="7">No orders found.</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>

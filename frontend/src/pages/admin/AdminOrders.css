@@ -8,6 +8,7 @@
   flex-direction: column;
   border-radius: 5px;
   padding: 8px;
+  width: 100%;
 }
 
 /* Page Header */
@@ -22,12 +23,12 @@
 }
 
 .orders-header h2 {
-  margin: 5px 0px;
+  margin: 5px 0;
   font-size: 30px;
 }
 
 .orders-header p {
-  margin: 8px 0px;
+  margin: 8px 0;
   font-size: 19px;
 }
 
@@ -37,7 +38,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   width: 100%;
-  margin: 10px 0px;
+  margin: 10px 0;
   gap: 10px;
 }
 
@@ -51,11 +52,11 @@
 }
 
 .orders-stat-card:hover {
-  transform: scale(1.01);
+  transform: translateY(-2px);
 }
 
 .orders-stat-card p {
-  margin: 5px 5px 8px 5px;
+  margin: 5px 5px 8px;
   font-size: 20px;
 }
 
@@ -68,6 +69,7 @@
 
 .orders-filters {
   margin-top: 20px;
+  width: 100%;
 }
 
 .orders-filters input {
@@ -77,6 +79,7 @@
   font-size: 16px;
   padding: 10px;
   border-bottom: 1px solid rgb(177, 173, 173);
+  background-color: transparent;
 }
 
 .orders-filters input:focus {
@@ -87,6 +90,7 @@
 .orders-sort {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   margin-top: 15px;
   margin-bottom: 5px;
 }
@@ -106,6 +110,7 @@
   width: 100%;
   overflow-x: auto;
   margin-top: 20px;
+  border-radius: 5px;
 }
 
 .order-table {
@@ -134,21 +139,86 @@
 
 .order-table td {
   font-size: 17px;
+  white-space: nowrap;
 }
 
-/* View Button */
+/* Table Rows */
 
-.order-table button {
+.order-table tbody tr:hover {
+  background-color: rgb(250, 239, 239);
+}
+
+/* View Link */
+
+.order-table a {
+  display: inline-block;
   background-color: rgb(101, 166, 155);
+  color: white;
+  text-decoration: none;
+  text-align: center;
   width: 65px;
-  height: 30px;
-  border: none;
+  padding: 6px 0;
   border-radius: 5px;
   cursor: pointer;
   transition: 0.2s ease;
 }
 
-.order-table button:hover {
+.order-table a:hover {
   transform: scale(1.04);
-  background-color: rgb(113, 188, 188);
+  background-color: rgb(72, 139, 128);
+}
+
+/* Empty State */
+
+.order-table td[colspan="7"] {
+  text-align: center;
+  padding: 25px;
+  color: grey;
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+  .orders-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .orders-stat-card p {
+    font-size: 17px;
+  }
+
+  .orders-stat-card h3 {
+    font-size: 26px;
+  }
+
+  .orders-header h2 {
+    font-size: 26px;
+  }
+
+  .orders-header p {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .orders-page {
+    padding: 5px;
+  }
+
+  .orders-stats {
+    gap: 8px;
+  }
+
+  .orders-stat-card {
+    padding: 8px;
+  }
+
+  .orders-sort select {
+    width: 50%;
+    min-width: 0;
+  }
+
+  .orders-sort {
+    gap: 8px;
+  }
 }
