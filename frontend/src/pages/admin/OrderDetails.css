@@ -1,0 +1,56 @@
+.order-not-found {
+  padding: 60px 20px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #eee7e3;
+  border-radius: 12px;
+  color: #512832;
+}
+
+.order-not-found h2 {
+  margin-bottom: 10px;
+  font-size: 22px;
+}
+
+.order-not-found p {
+  color: #888;
+  font-size: 14px;
+}
+
+/* Order Header */
+
+.order-details-header {
+  background-color: rgb(243, 246, 244);
+  margin-bottom: 5px;
+  padding: 10px;
+}
+
+.order-details-header div{
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.order-details-header h3 {
+  color: #6c0a40;
+  font-size: 24px;
+  margin: 0;
+  margin-bottom: 15px;
+}
+.order-details-header div>p {
+  background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+  color: #166534;
+  border: 1px solid #86efac;
+  padding: 10px;
+  border-radius: 20px;
+  font-weight: 500;
+  font-size: 15px;
+}
+.order-details-header p {
+  color: #787575;
+  font-size: 18px;
+  display: flex;
+  justify-self: flex-start;
+  margin: 0;
+}

@@ -1,6 +1,6 @@
 import "./AdminOrders.css";
 import { Link } from "react-router-dom";
-import { orders } from "../../data/product";
+import { orders } from "../../data/orders";
 import { useState } from "react";
 
 const AdminOrders = () => {
@@ -9,9 +9,17 @@ const AdminOrders = () => {
   const [statusFilter, setStatusFilter] = useState("allStatus");
   const [dateFilter, setDateFilter] = useState("allDates");
 
-  const handleSearch = (e) => { setSearch(e.target.value) };
-  const handleStatus = (e) => { setStatusFilter(e.target.value) };
-  const handleDateFilter = (e) => { setDateFilter(e.target.value) };
+  const handleSearch = (e) => {
+    setSearch(e.target.value);
+  };
+
+  const handleStatus = (e) => {
+    setStatusFilter(e.target.value);
+  };
+
+  const handleDateFilter = (e) => {
+    setDateFilter(e.target.value);
+  };
 
   // Format date as YYYY-MM-DD
   const formatDate = (date) => {
@@ -37,7 +45,7 @@ const AdminOrders = () => {
 
     const matchSearch =
       order.orderId.toLowerCase().includes(searchKey) ||
-      order.customer.toLowerCase().includes(searchKey);
+      order.customer.name.toLowerCase().includes(searchKey);
 
     const matchStatus =
       statusFilter === "allStatus" ||
@@ -50,16 +58,28 @@ const AdminOrders = () => {
     const matchDate =
       dateFilter === "allDates" ||
       (dateFilter === "today" && order.date === todayString) ||
-      (dateFilter === "last-7-days" && order.date >= last7DaysString && order.date <= todayString) ||
-      (dateFilter === "last-30-days" && order.date >= last30DaysString && order.date <= todayString);
+      (dateFilter === "last-7-days" &&
+        order.date >= last7DaysString &&
+        order.date <= todayString) ||
+      (dateFilter === "last-30-days" &&
+        order.date >= last30DaysString &&
+        order.date <= todayString);
 
     return matchSearch && matchStatus && matchDate;
   });
 
   // Statistics
-  const pending = orderList.filter((order) => order.status === "Pending").length;
-  const processing = orderList.filter((order) => order.status === "Processing").length;
-  const delivered = orderList.filter((order) => order.status === "Delivered").length;
+  const pending = orderList.filter(
+    (order) => order.status === "Pending",
+  ).length;
+
+  const processing = orderList.filter(
+    (order) => order.status === "Processing",
+  ).length;
+
+  const delivered = orderList.filter(
+    (order) => order.status === "Delivered",
+  ).length;
 
   return (
     <div className="orders-page">
@@ -152,10 +172,14 @@ const AdminOrders = () => {
               filteredOrders.map((elem) => (
                 <tr key={elem.orderId}>
                   <td>{elem.orderId}</td>
-                  <td>{elem.customer}</td>
+                  <td>{elem.customer.name}</td>
                   <td>{elem.date}</td>
-                  <td>{elem.items}</td>
-                  <td>{elem.amount}</td>
+                  <td>
+                    {elem.products.reduce((total, product) => {
+                      return (total + product.quantity)
+                    },0)}
+                  </td>
+                  <td>${elem.amount}</td>
                   <td>{elem.status}</td>
                   <td>
                     <Link to={`/admin/orders/${elem.orderId}`}>View</Link>
