@@ -19,6 +19,7 @@ import { CartProvider } from "./context/CartContext";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import OrderDetails from "./pages/admin/OrderDetails";
+import CustomerDetails from "./pages/admin/CustomerDetails"
 
 function App() {
   return (
@@ -53,6 +54,7 @@ function App() {
                 <Route path="orders" element={<AdminOrders />} />
                 <Route path="orders/:orderId" element={<OrderDetails />} />
                 <Route path="customers" element={<AdminCustomers />} />
+                <Route path="customers/:customerId" element={<CustomerDetails />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

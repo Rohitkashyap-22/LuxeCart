@@ -1,89 +1,42 @@
-const customers = [
-  {
-    id: 1,
-    name: "Rahul Sharma",
-    email: "rahul@example.com",
-    phone: "9876543210",
-    joinedDate: "10 Oct 2026",
-    totalOrders: 5,
-    totalSpent: 4500,
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Priya Singh",
-    email: "priya@example.com",
-    phone: "9876543211",
-    joinedDate: "15 Oct 2026",
-    totalOrders: 3,
-    totalSpent: 2800,
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Aman Verma",
-    email: "aman@example.com",
-    phone: "9876543212",
-    joinedDate: "20 Oct 2026",
-    totalOrders: 1,
-    totalSpent: 999,
-    status: "Active",
-  },
-  {
-    id: 4,
-    name: "Neha Gupta",
-    email: "neha@example.com",
-    phone: "9876543213",
-    joinedDate: "25 Oct 2026",
-    totalOrders: 0,
-    totalSpent: 0,
-    status: "Inactive",
-  },
-  {
-    id: 5,
-    name: "Vikas Kumar",
-    email: "vikas@example.com",
-    phone: "9876543214",
-    joinedDate: "28 Oct 2026",
-    totalOrders: 4,
-    totalSpent: 5200,
-    status: "Active",
-  },
-  {
-    id: 6,
-    name: "Anjali Mehta",
-    email: "anjali@example.com",
-    phone: "9876543215",
-    joinedDate: "02 Nov 2026",
-    totalOrders: 2,
-    totalSpent: 2098,
-    status: "Active",
-  },
-  {
-    id: 7,
-    name: "Karan Malhotra",
-    email: "karan@example.com",
-    phone: "9876543216",
-    joinedDate: "05 Nov 2026",
-    totalOrders: 0,
-    totalSpent: 0,
-    status: "Inactive",
-  },
-  {
-    id: 8,
-    name: "Sneha Joshi",
-    email: "sneha@example.com",
-    phone: "9876543217",
-    joinedDate: "10 Nov 2026",
-    totalOrders: 6,
-    totalSpent: 6500,
-    status: "Active",
-  },
-];
-
+import { useState } from "react";
+import { customers } from "../../data/customers";
+import { Link } from "react-router-dom";
 import "./AdminCustomers.css";
 
 const AdminCustomers = () => {
+  const [customerList, setCustomerList] = useState(customers);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const handleStatus = (e) => {
+    setStatusFilter(e.target.value);
+  };
+  const handleSearch = (e) => {
+    setSearch(e.target.value);
+  };
+
+  const searchKey = search.trim().toLowerCase();
+  const filteredCustomers = customerList.filter((customer) => {
+    const matchSearch =
+      search === "" ||
+      customer.name.toLowerCase().includes(searchKey) ||
+      customer.email.toLowerCase().includes(searchKey) ||
+      customer.phone.includes(searchKey);
+    const matchStatus =
+      statusFilter === customer.status || statusFilter === "all";
+    return matchSearch && matchStatus;
+  });
+
+  let activeCustomers = 0;
+  let totalOrders = 0;
+  customerList.forEach((customer) => {
+    if (customer.status === "Active") {
+      activeCustomers++;
+    }
+    totalOrders = totalOrders + customer.totalOrders;
+  });
+  const inActiveCustomers = customerList.length - activeCustomers;
+
   return (
     <div className="customers-page">
       {/* Page Heading */}
@@ -96,22 +49,22 @@ const AdminCustomers = () => {
       <div className="customer-stats">
         <div className="customer-stat-card">
           <p>Total Customers</p>
-          <h3>8</h3>
+          <h3>{customerList.length}</h3>
         </div>
 
         <div className="customer-stat-card">
           <p>Active Customers</p>
-          <h3>6</h3>
+          <h3>{activeCustomers}</h3>
         </div>
 
         <div className="customer-stat-card">
           <p>Inactive Customers</p>
-          <h3>2</h3>
+          <h3>{inActiveCustomers}</h3>
         </div>
 
         <div className="customer-stat-card">
           <p>Total Orders</p>
-          <h3>21</h3>
+          <h3>{totalOrders}</h3>
         </div>
       </div>
 
@@ -122,13 +75,20 @@ const AdminCustomers = () => {
           name="customer-search"
           id="customer-search"
           placeholder="Search Customer Name or Email..."
+          value={search}
+          onChange={handleSearch}
         />
 
         <div className="customer-sort">
-          <select name="status" id="customer-status" defaultValue="">
-            <option value="">All Customers</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+          <select
+            name="status"
+            id="customer-status"
+            value={statusFilter}
+            onChange={handleStatus}
+          >
+            <option value="all">All Customers</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
           </select>
         </div>
       </div>
@@ -150,20 +110,26 @@ const AdminCustomers = () => {
           </thead>
 
           <tbody>
-            {customers.map((elem) => (
-              <tr key={elem.id}>
-                <td>{elem.name}</td>
-                <td>{elem.email}</td>
-                <td>{elem.phone}</td>
-                <td>{elem.joinedDate}</td>
-                <td>{elem.totalOrders}</td>
-                <td>${elem.totalSpent}</td>
-                <td>{elem.status}</td>
-                <td>
-                  <button>View</button>
-                </td>
+            {filteredCustomers.length > 0 ? (
+              filteredCustomers.map((elem) => (
+                <tr key={elem.id}>
+                  <td>{elem.name}</td>
+                  <td>{elem.email}</td>
+                  <td>{elem.phone}</td>
+                  <td>{elem.joinedDate}</td>
+                  <td>{elem.totalOrders}</td>
+                  <td>${elem.totalSpent}</td>
+                  <td>{elem.status}</td>
+                  <td>
+                    <Link to={`/admin/customers/${elem.id}`}>View</Link>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="8">No customers found.</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
