@@ -51,22 +51,22 @@ const OrderDetails = () => {
 
         <div className="order-customer-details">
           <div className="order-customer-item">
-            <span>Customer Name</span>
+            <p>Customer Name</p>
             <p>{order.customer.name}</p>
           </div>
 
           <div className="order-customer-item">
-            <span>Email Address</span>
+            <p>Email Address</p>
             <p>{order.customer.email}</p>
           </div>
 
           <div className="order-customer-item">
-            <span>Phone Number</span>
+            <p>Phone Number</p>
             <p>{order.customer.phone}</p>
           </div>
 
           <div className="order-customer-item">
-            <span>Shipping Address</span>
+            <p>Shipping Address</p>
             <p>{order.customer.address}</p>
           </div>
         </div>
@@ -75,18 +75,14 @@ const OrderDetails = () => {
       {/* Ordered Products */}
 
       <div className="order-products-section">
-        <div className="order-products-header">
-          <h3>Order #{order.orderId}</h3>
-          <h5>{order.status}</h5>
-        </div>
-
+        <h3>Product Details</h3>
         <div className="order-products-list">
           {order.products.map((item) => (
             <div className="order-product-item" key={item.id}>
               <img src={item.image} alt={item.name} />
 
               <div className="order-product-details">
-                <h3>{item.name}</h3>
+                <h4>{item.name}</h4>
                 <p>Price: ${item.price}</p>
                 <p>Quantity: {item.quantity}</p>
                 <p>Total: ${item.price * item.quantity}</p>
@@ -95,8 +91,10 @@ const OrderDetails = () => {
           ))}
         </div>
 
-        <h3>Total Items: {totalProducts}</h3>
-        <h3>Total Amount: ${order.amount}</h3>
+        <div className="order-products-summary">
+          <h4>Total Items: {totalProducts}</h4>
+          <h4>Total Amount: ${order.amount}</h4>
+        </div>
       </div>
 
       {/* Payment Information */}

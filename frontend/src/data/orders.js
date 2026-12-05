@@ -17,12 +17,14 @@ export const orders = [
         name: "Classic Watch",
         price: 599,
         quantity: 1,
+        image: "/products/Watch.jpg",
       },
       {
         id: 2,
         name: "Leather Wallet",
         price: 200,
         quantity: 1,
+        image: "",
       },
     ],
 
@@ -54,6 +56,7 @@ export const orders = [
         name: "Premium Handbag",
         price: 999,
         quantity: 1,
+        image: "/products/Handbag.jpg",
       },
     ],
 
@@ -85,12 +88,14 @@ export const orders = [
         name: "Designer Scarf",
         price: 499,
         quantity: 1,
+        image: "/products/scarf.jpg",
       },
       {
         id: 5,
         name: "Fashion Bracelet",
         price: 500,
         quantity: 2,
+        image: "/products/Bracelete.jpg",
       },
     ],
 
@@ -122,6 +127,7 @@ export const orders = [
         name: "Casual Shirt",
         price: 1299,
         quantity: 2,
+        image: "/products/Shirt.jpg",
       },
     ],
 
@@ -153,6 +159,7 @@ export const orders = [
         name: "Sports Shoes",
         price: 1999,
         quantity: 1,
+        image: "/products/Shoes.jpg",
       },
     ],
 
@@ -184,12 +191,14 @@ export const orders = [
         name: "Fashion Handbag",
         price: 1499,
         quantity: 1,
+        image: "/products/Handbag.jpg",
       },
       {
         id: 9,
         name: "Designer Scarf",
         price: 599,
         quantity: 1,
+        image: "/products/scarf.jpg",
       },
     ],
 
@@ -221,6 +230,7 @@ export const orders = [
         name: "Classic Watch",
         price: 599,
         quantity: 1,
+        image: "/products/Watch.jpg",
       },
     ],
 
@@ -252,18 +262,21 @@ export const orders = [
         name: "Premium Handbag",
         price: 1499,
         quantity: 1,
+        image: "/products/Handbag.jpg",
       },
       {
         id: 12,
         name: "Casual Shirt",
         price: 1299,
         quantity: 1,
+        image: "/products/Shirt.jpg",
       },
       {
         id: 13,
         name: "Fashion Bracelet",
         price: 1499,
         quantity: 1,
+        image: "/products/Bracelete.jpg",
       },
     ],
 
@@ -277,3 +290,4 @@ export const orders = [
     amount: 4297,
   },
 ];
+  
