@@ -121,7 +121,7 @@ const AdminCustomers = () => {
                   <td>${elem.totalSpent}</td>
                   <td>{elem.status}</td>
                   <td>
-                    <Link to={`/admin/customers/${elem.id}`}>View</Link>
+                    <Link className="customer-view-btn" to={`/admin/customers/${elem.id}`}>View</Link>
                   </td>
                 </tr>
               ))

@@ -1,44 +1,25 @@
-const orders = [
-  {
-    orderId: "1001",
-    customer: "Rahul Sharma",
-    date: "24 Nov 2026",
-    amount: 799,
-    status: "Delivered",
-  },
-  {
-    orderId: "1002",
-    customer: "Aman Verma",
-    date: "23 Nov 2026",
-    amount: 1499,
-    status: "Pending",
-  },
-  {
-    orderId: "1003",
-    customer: "Priya Singh",
-    date: "23 Nov 2026",
-    amount: 999,
-    status: "Shipped",
-  },
-  {
-    orderId: "1004",
-    customer: "Neha Gupta",
-    date: "22 Nov 2026",
-    amount: 2499,
-    status: "Processing",
-  },
-  {
-    orderId: "1005",
-    customer: "Karan Mehta",
-    date: "21 Nov 2026",
-    amount: 599,
-    status: "Pending",
-  },
-];
 import "./Dashboard.css";
-import { NavLink } from "react-router-dom"
+import { NavLink } from "react-router-dom";
+import { orders } from "../../data/orders";
+import { products } from "../../data/product";
 
 const Dashboard = () => {
+  const totalProducts = products.length;
+
+  const totalOrders = orders.length;
+
+  const pendingOrders = orders.filter(
+    (order) => order.status === "Pending",
+  ).length;
+
+  const totalRevenue = orders
+    .filter((order) => order.status !== "Cancelled")
+    .reduce((total, order) => total + order.amount, 0);
+
+  const recentOrders = [...orders]
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 5);
+
   return (
     <div className="dashboard">
       <div className="dashboard-heading">
@@ -49,28 +30,32 @@ const Dashboard = () => {
       <div className="store-summary">
         <div className="store-summary-card">
           <p>Total Products</p>
-          <h3>120</h3>
+          <h3>{totalProducts}</h3>
           <p>Products in store</p>
         </div>
+
         <div className="store-summary-card">
           <p>Total Orders</p>
-          <h3>400</h3>
+          <h3>{totalOrders}</h3>
           <p>All orders</p>
         </div>
+
         <div className="store-summary-card">
           <p>Pending Orders</p>
-          <h3>18</h3>
+          <h3>{pendingOrders}</h3>
           <p>Awaiting processing</p>
         </div>
+
         <div className="store-summary-card">
           <p>Total Revenue</p>
-          <h3>$24,000</h3>
-          <p>Total sales</p>
+          <h3>${totalRevenue.toLocaleString("en-US")}</h3>
+          <p>Sales excluding cancelled orders</p>
         </div>
       </div>
+
       <h3 className="table-heading">Recent Orders</h3>
+
       <table className="recent-orders">
-        
         <thead>
           <tr>
             <th>Order ID</th>
@@ -82,13 +67,19 @@ const Dashboard = () => {
         </thead>
 
         <tbody>
-          {orders.map((elem) => {
+          {recentOrders.map((elem) => {
             return (
               <tr key={elem.orderId}>
                 <td>#{elem.orderId}</td>
-                <td>{elem.customer}</td>
-                <td>{elem.date}</td>
-                <td>${elem.amount}</td>
+                <td>{elem.customer.name}</td>
+                <td>
+                  {new Date(elem.date).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </td>
+                <td>${elem.amount.toLocaleString("en-US")}</td>
                 <td>{elem.status}</td>
               </tr>
             );

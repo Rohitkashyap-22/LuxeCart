@@ -133,7 +133,7 @@
 }
 
 .customer-table td {
-  font-size: 17     px;
+  font-size: 17px;
   white-space: nowrap;
 }
 
@@ -152,4 +152,36 @@
 .customer-table button:hover {
   transform: scale(1.04);
   background-color: rgb(113, 188, 188);
+}
+
+
+/* View Button */
+
+.customer-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 75px;
+  height: 34px;
+  padding: 0 15px;
+  background-color: rgb(138, 11, 53);
+  color: antiquewhite;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  border: 1px solid rgb(138, 11, 53);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.customer-view-btn:hover {
+  background-color: rgb(105, 8, 40);
+  border-color: rgb(105, 8, 40);
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px rgba(138, 11, 53, 0.2);
+}
+
+.customer-view-btn:active {
+  transform: translateY(0);
 }

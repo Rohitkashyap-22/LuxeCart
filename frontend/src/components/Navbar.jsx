@@ -45,6 +45,7 @@ import "./Navbar.css";
             <>
               <span>Hi, {user.fullname}</span>
               <button
+                className="logout-btn"
                 onClick={() => {
                   logout();
                   navigate("/");
@@ -56,7 +57,6 @@ import "./Navbar.css";
           ) : (
             <Link to="/login">Login</Link>
           )}
-          
         </div>
       </nav>
     );

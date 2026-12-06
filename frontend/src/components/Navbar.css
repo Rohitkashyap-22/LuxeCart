@@ -49,3 +49,25 @@
 .navbar form button:hover {
     background-color: #c03b0f;
 }
+
+.navbar .logout-btn {
+    padding: 9px 20px;
+    background-color: #8a0b35;
+    color: white;
+    border: 1px solid #8a0b35;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.navbar .logout-btn:hover {
+    background-color: #6c082a;
+    border-color: #6c082a;
+    transform: translateY(-1px);
+}
+
+.navbar .logout-btn:active {
+    transform: translateY(0);
+}
