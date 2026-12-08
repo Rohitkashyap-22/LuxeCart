@@ -114,6 +114,7 @@ const getProducts = (req, res) => {
 
   filteredProducts = filteredProducts.slice(skip, skip + limit);
 
+
   // Response
   res.status(200).json({
     success: true,
