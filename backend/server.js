@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const app = express();
 const productRoutes = require("./routes/productRoutes");
@@ -7,7 +8,7 @@ const errorMiddleware = require("./middleware/errorMiddleware");
 
 app.use(express.json());
 
-app.use(loggerMiddleware)
+app.use(loggerMiddleware);
 
 // Home route
 app.get("/", (req, res) => {
@@ -36,16 +37,16 @@ app.post("/api/admin/test", adminMiddleware, (req, res) => {
   res.json({
     success: true,
     message: "Welcome Admin",
-  })
+  });
 });
 
-
 // Products API
-app.use("/api/products", productRoutes );
+app.use("/api/products", productRoutes);
 
 // error middleware
 app.use(errorMiddleware);
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
+//server listener
+app.listen(process.env.PORT, () => {
+  console.log(`Server running on port ${process.env.PORT}`);
 });
