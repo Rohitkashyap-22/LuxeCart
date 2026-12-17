@@ -1,130 +1,207 @@
-const products = require("../data/products");
+// 1. Complete getProducts - Search, filters, sorting, pagination and database query.
+// 2. getProductById - Single product details.
+// 3. Admin CRUD - Create, update, delete and manage products.
+// 4. Postman testing - All product APIs and edge cases.
 
-const getProducts = (req, res) => {
-  const search = req.query.search;
-  const category = req.query.category;
-  const minPrice = req.query.minPrice;
-  const maxPrice = req.query.maxPrice;
-  const sortByPrice = req.query.sort;
+// GET all products
 
-  let page = req.query.page;
-  let limit = req.query.limit;
+const { Decimal } = require("@prisma/client/runtime/library");
+const prisma = require("../config/prisma");
 
-  let filteredProducts = products;
+const getProducts = async (req, res, next) => {
+     try {
+       // 1. .====================================Get query parameters.====================================
+       const search = req.query.search;
+       const category = req.query.category;
+       const minPrice = req.query.minPrice;
+       const maxPrice = req.query.maxPrice;
+       const sortByPrice = req.query.sort;
 
-  // Search filtering
-  if (search) {
-    filteredProducts = filteredProducts.filter((product) =>
-      product.name.toLowerCase().includes(search.toLowerCase()),
-    );
-  }
-
-  // Category filtering
-  if (category) {
-    filteredProducts = filteredProducts.filter(
-      (product) => product.category.toLowerCase() === category.toLowerCase(),
-    );
-  }
-
-  // Min price validation and filtering
-  if (minPrice !== undefined) {
-    const min = Number(minPrice);
-
-    if (minPrice.trim() === "" || !Number.isFinite(min) || min < 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide a valid minimum price",
-      });
-    }
-
-    filteredProducts = filteredProducts.filter(
-      (product) => product.price >= min,
-    );
-  }
-
-  // Max price validation and filtering
-  if (maxPrice !== undefined) {
-    const max = Number(maxPrice);
-
-    if (maxPrice.trim() === "" || !Number.isFinite(max) || max < 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide a valid maximum price",
-      });
-    }
-
-    filteredProducts = filteredProducts.filter(
-      (product) => product.price <= max,
-    );
-  }
-
-  // Validate price range
-  if (
-    minPrice !== undefined &&
-    maxPrice !== undefined &&
-    Number(minPrice) > Number(maxPrice)
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "Minimum price cannot be greater than maximum price",
-    });
-  }
-
-  // Sort by price
-  const copyProducts = [...filteredProducts];
-
-  if (sortByPrice === "price-low-to-high") {
-    filteredProducts = copyProducts.sort((a, b) => a.price - b.price);
-  } else if (sortByPrice === "price-high-to-low") {
-    filteredProducts = copyProducts.sort((a, b) => b.price - a.price);
-  } else if (sortByPrice !== undefined) {
-    return res.status(400).json({
-      success: false,
-      message: "Please provide a valid sort type",
-    });
-  }
-
-  // Pagination defaults
-  if (page === undefined) page = 1;
-  if (limit === undefined) limit = 10;
-
-  page = Number(page);
-  limit = Number(limit);
-
-  // Page validation
-  if (!Number.isInteger(page) || page < 1) {
-    return res.status(400).json({
-      success: false,
-      message: "Please provide a valid page number",
-    });
-  }
-
-  // Limit validation
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-    return res.status(400).json({
-      success: false,
-      message: "Limit must be an integer between 1 and 100",
-    });
-  }
-
-  // Pagination calculation
-  const totalProducts = filteredProducts.length;
-  const totalPages = Math.ceil(totalProducts / limit);
-  const skip = (page - 1) * limit;
-
-  filteredProducts = filteredProducts.slice(skip, skip + limit);
+       let page = req.query.page;
+       let limit = req.query.limit;
 
 
-  // Response
-  res.status(200).json({
-    success: true,
-    count: filteredProducts.length,
-    totalProducts,
-    totalPages,
-    currentPage: page,
-    limit,
-    data: filteredProducts,
-  });
+       // Validate allowed query parameters
+       const allowedParams = [
+         "search",
+         "category",
+         "minPrice",
+         "maxPrice",
+         "sort",
+         "page",
+         "limit",
+       ];
+       const receivedParams = Object.keys(req.query);
+       const invalidParams = receivedParams.filter((param) => !allowedParams.includes(param));
+       if (invalidParams.length > 0) {
+         return res.status(400).json({
+           success: false,
+           message: `Invalid query parameter: ${invalidParams.join(", ")}`,
+         });
+       }
+       
+       // 2.====================================Input Validation will come here.====================================
+
+       // Validate Search
+       if (search !== undefined && typeof search !== "string") {
+         return res.status(400).json({
+           success: false,
+           message: "Search must be a string",
+         });
+       }
+
+       // Validate category
+       if (category !== undefined && typeof category !== "string") {
+         return res.status(400).json({
+           success: false,
+           message: "Category must be a string",
+         });
+       }
+
+       // Validate minimum price
+       if (minPrice !== undefined) {
+         if (
+           minPrice === "" ||
+           !Number.isFinite(Number(minPrice)) ||
+           Number(minPrice) < 0
+         ) {
+           return res.status(400).json({
+             success: false,
+             message: "Minimum price must be a valid non-negative number",
+           });
+         }
+       }
+
+       // Validate maximum price
+       if (maxPrice !== undefined) {
+         if (
+           maxPrice === "" ||
+           !Number.isFinite(Number(maxPrice)) ||
+           Number(maxPrice) < 0
+         ) {
+           return res.status(400).json({
+             success: false,
+             message: "Maximum price must be a valid non-negative number",
+           });
+         }
+       }
+
+       //Validate maxPrice > minPrice
+       if (
+         maxPrice !== undefined &&
+         minPrice !== undefined &&
+         Number(minPrice) > Number(maxPrice)
+       ) {
+         return res.status(400).json({
+           success: false,
+           message: "Minimum price cannot be greater than maximum price",
+         });
+       }
+
+       // Validate sorting
+       const sortOptions = ["price-low-to-high", "price-high-to-low"];
+       if (sortByPrice !== undefined && !sortOptions.includes(sortByPrice)) {
+         return res.status(400).json({
+           success: false,
+           message: "Invalid sort option",
+         });
+       }
+
+       //Validate Page
+       page = page === undefined ? 1 : Number(page);
+       limit = limit === undefined ? 10 : Number(limit);
+       if (
+         page < 1 ||
+         !Number.isInteger(page) ||
+         limit < 1 ||
+         limit > 100 ||
+         !Number.isInteger(limit)
+       ) {
+         return res.status(400).json({
+           success: false,
+           message: "Invalid page or limit",
+         });
+       }
+
+       // 3.==================================== Build database filters .====================================
+
+       const where = {
+         isActive: true,
+       };
+
+       // i. search filter
+       if (search) {
+         where.name = {
+           contains: search,
+           mode: "insensitive",
+         };
+       }
+       // ii. category filter
+       if (category) {
+         where.category = {
+           name: {
+             equals: category,
+             mode: "insensitive",
+           },
+         };
+       }
+       // iii. min-max Price filter
+       if (minPrice !== undefined) {
+         where.price = {
+           gte: Number(minPrice),
+         };
+       }
+       if (maxPrice !== undefined) {
+         where.price = {
+           ...where.price,
+           lte: Number(maxPrice),
+         };
+       }
+
+       // 4.======================================== Build sorting condition ===========================
+
+       let orderBy = {};
+
+       if (sortByPrice === "price-low-to-high") {
+         orderBy.price = "asc";
+       } else if (sortByPrice === "price-high-to-low") {
+         orderBy.price = "desc";
+       }
+
+       // 5.================================== Handle pagination ========================================
+       const skip = (page - 1) * limit;
+       const take = limit;
+
+       // 6.================================= Fetch products from database ==============================
+
+       const products = await prisma.product.findMany({
+         where,
+         orderBy,
+         skip,
+         take,
+         include: {
+           category: true,
+         },
+       });
+       const totalProducts = await prisma.product.count({
+         where,
+       });
+
+       // 7. Send response
+       const totalPages = Math.ceil(totalProducts / limit);
+       return res.status(200).json({
+         success: true,
+         count: products.length,
+         totalProducts,
+         totalPages,
+         currentPage: page,
+         limit,
+         data: products,
+       });
+     } catch (error) {
+          next(error);
+     }
 };
-
-module.exports = { getProducts };
+ 
+ module.exports = { getProducts };
+ 

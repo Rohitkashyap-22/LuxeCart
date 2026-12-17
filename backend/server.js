@@ -6,6 +6,8 @@ const loggerMiddleware = require("./middleware/loggerMiddleware");
 const adminMiddleware = require("./middleware/adminMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
+const prisma = require("./config/prisma");
+
 app.use(express.json());
 
 app.use(loggerMiddleware);
@@ -46,7 +48,26 @@ app.use("/api/products", productRoutes);
 // error middleware
 app.use(errorMiddleware);
 
-//server listener
-app.listen(process.env.PORT, () => {
-  console.log(`Server running on port ${process.env.PORT}`);
-});
+
+
+// MAIN SERVER & DB CONNECT
+
+const PORT = process.env.PORT || 5000;
+
+async function startServer() {
+  try {
+    await prisma.$connect();
+
+    console.log("Database connected successfully!");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } 
+  catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+}
+
+startServer();
