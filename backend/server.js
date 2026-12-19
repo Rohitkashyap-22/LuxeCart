@@ -42,6 +42,7 @@ app.post("/api/admin/test", adminMiddleware, (req, res) => {
   });
 });
 
+
 // Products API
 app.use("/api/products", productRoutes);
 
