@@ -198,11 +198,19 @@ const getProducts = async (req, res, next) => {
   }
 };
 
-//GET products by Id
-
+// GET PRODUCT BY ID
 const getProductById = async (req, res, next) => {
   try {
-    const productId = req.params.id;
+    // 1. Get product ID from URL and validate
+    const productId = Number(req.params.id);
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product ID",
+      });
+    }
+
+    // 2. Find product in database
     const product = await prisma.product.findUnique({
       where: {
         id: productId,
@@ -212,7 +220,7 @@ const getProductById = async (req, res, next) => {
       },
     });
 
-    // if product exist or is inactive
+    // 3. Check if product exists
     if (!product || !product.isActive) {
       return res.status(404).json({
         success: false,
@@ -220,11 +228,12 @@ const getProductById = async (req, res, next) => {
       });
     }
 
-    // successfull response
+    // 4. Send response
     return res.status(200).json({
       success: true,
       data: product,
     });
+
   } catch (error) {
     next(error);
   }
