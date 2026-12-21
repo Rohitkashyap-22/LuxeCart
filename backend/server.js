@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const app = express();
+const cors = require("cors");
 const productRoutes = require("./routes/productRoutes");
 const loggerMiddleware = require("./middleware/loggerMiddleware");
 const adminMiddleware = require("./middleware/adminMiddleware");
@@ -8,6 +9,10 @@ const errorMiddleware = require("./middleware/errorMiddleware");
 
 const prisma = require("./config/prisma");
 
+app.use(cors({
+    origin: "http://localhost:5173",
+  }),
+);
 app.use(express.json());
 
 app.use(loggerMiddleware);

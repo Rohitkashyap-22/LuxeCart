@@ -1,21 +1,48 @@
 import "./AdminProducts.css";
-import { products } from "../../data/product";
-import { useState } from "react";
+import api from "../../services/api";
+import { useState, useEffect } from "react";
 
 const AdminProducts = () => {
-  const [productList, setProductList] = useState(products);
+  const [productList, setProductList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("allCategory");
   const [stock, setStock] = useState("allStock");
   const [showForm, setShowForm] = useState(false);
   const [editID, setEditID] = useState(null);
 
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const response = await api.get("/products");
+        const products = response.data.data;
+        const formattedProducts = products.map((product) => {
+          return {
+            ...product,
+            category: product.category.name,
+          };
+        });
+
+        setProductList(formattedProducts);
+      } catch (error) {
+        console.log(error);
+        setError("Failed to fetch products");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
   const [itemDetails, setItemDetails] = useState({
     name: "",
     description: "",
     price: "",
     stock: "",
-    image: "",
+    imageUrl: "",
     category: "",
   });
 
@@ -70,7 +97,7 @@ const AdminProducts = () => {
       description: "",
       price: "",
       stock: "",
-      image: "",
+      imageUrl: "",
       category: "",
     });
 
@@ -185,10 +212,10 @@ const AdminProducts = () => {
 
           <input
             type="url"
-            name="image"
-            id="image"
+            name="imageUrl"
+            id="imageUrl"
             placeholder="Product Image URL"
-            value={itemDetails.image}
+            value={itemDetails.imageUrl}
             onChange={handleForm}
             required
           />
@@ -275,51 +302,60 @@ const AdminProducts = () => {
         </div>
       </div>
 
-      <div className="table-container">
-        <table className="products-table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Category</th>
-              <th>Price</th>
-              <th>Stock</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+      {/* Loading State */}
+      {loading && <p>Loading products...</p>}
 
-          <tbody>
-            {filteredProducts.length > 0 ? (
-              filteredProducts.map((elem) => (
-                <tr key={elem.id}>
-                  <td>
-                    <div className="product-info">
-                      <img src={elem.image} alt={elem.name} />
-                      <span>{elem.name}</span>
-                    </div>
-                  </td>
+      {/* Error State */}
+      {!loading && error && <p>{error}</p>}
 
-                  <td>{elem.category}</td>
-                  <td>${elem.price}</td>
-                  <td>{elem.stock}</td>
-                  <td>{elem.stock > 0 ? "In Stock" : "Out of Stock"}</td>
-
-                  <td className="actions">
-                    <button onClick={() => editProduct(elem)}>Edit</button>
-                    <button onClick={() => deleteProduct(elem.id)}>
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))
-            ) : (
+      {/* Products Table */}
+      {!loading && !error && (
+        <div className="table-container">
+          <table className="products-table">
+            <thead>
               <tr>
-                <td colSpan="6">No products found.</td>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+
+            <tbody>
+              {filteredProducts.length > 0 ? (
+                filteredProducts.map((elem) => (
+                  <tr key={elem.id}>
+                    <td>
+                      <div className="product-info">
+                        <img src={elem.imageUrl} alt={elem.name} />
+                        <span>{elem.name}</span>
+                      </div>
+                    </td>
+
+                    <td>{elem.category}</td>
+                    <td>${elem.price}</td>
+                    <td>{elem.stock}</td>
+                    <td>{elem.stock > 0 ? "In Stock" : "Out of Stock"}</td>
+
+                    <td className="actions">
+                      <button onClick={() => editProduct(elem)}>Edit</button>
+                      <button onClick={() => deleteProduct(elem.id)}>
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="6">No products found.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };
