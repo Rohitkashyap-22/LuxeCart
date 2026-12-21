@@ -551,8 +551,53 @@ const updateProduct = async (req, res, next) => {
 
 // ==========================================
 // DELETE PRODUCT
-
 // ==========================================
+
+const deleteProduct = async (req, res, next) => {
+  try {
+    // 1. Validate product ID
+    const productId = Number(req.params.id);
+
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product ID",
+      });
+    }
+
+    // 2. Check if product exists and is active
+    const product = await prisma.product.findUnique({
+      where: {
+        id: productId,
+      },
+    });
+
+    if (!product || !product.isActive) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    // 3. Soft delete product
+    await prisma.product.update({
+      where: {
+        id: productId,
+      },
+      data: {
+        isActive: false,
+      },
+    });
+
+    // 4. Send response
+    return res.status(200).json({
+      success: true,
+      message: "Product deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // ==========================================
 // EXPORT CONTROLLERS
@@ -563,6 +608,7 @@ module.exports = {
   getProductById,
   createProduct,
   updateProduct,
+  deleteProduct
 };
 
 // ==========================================
