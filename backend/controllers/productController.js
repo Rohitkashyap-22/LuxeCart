@@ -256,7 +256,7 @@ const getProductById = async (req, res, next) => {
 
 const createProduct = async (req, res, next) => {
   try {
-    const { name, description, price, stock, image, category } = req.body;
+    const { name, description, price, stock, imageUrl, category } = req.body;
 
     // 1. Validate name
     if (typeof name !== "string" || name.trim() === "") {
@@ -305,10 +305,10 @@ const createProduct = async (req, res, next) => {
 
     // 5. Validate image URL
     if (
-      typeof image !== "string" ||
-      image.trim() === "" ||
-      !URL.canParse(image) ||
-      !["http:", "https:"].includes(new URL(image).protocol)
+      typeof imageUrl !== "string" ||
+      imageUrl.trim() === "" ||
+      !URL.canParse(imageUrl) ||
+      !["http:", "https:"].includes(new URL(imageUrl).protocol)
     ) {
       return res.status(400).json({
         success: false,
@@ -348,7 +348,7 @@ const createProduct = async (req, res, next) => {
         description: description.trim(),
         price: String(price),
         stock: Number(stock),
-        imageUrl: image.trim(),
+        imageUrl: imageUrl.trim(),
         categoryId: categoryRecord.id,
       },
       include: {
@@ -411,7 +411,7 @@ const updateProduct = async (req, res, next) => {
       "description",
       "price",
       "stock",
-      "image",
+      "imageUrl",
       "category",
     ];
 
@@ -422,7 +422,7 @@ const updateProduct = async (req, res, next) => {
       });
     }
 
-    const { name, description, price, stock, image, category } = req.body;
+    const { name, description, price, stock, imageUrl, category } = req.body;
 
     // 5. Validate name
     if (name !== undefined && (typeof name !== "string" || !name.trim())) {
@@ -474,11 +474,11 @@ const updateProduct = async (req, res, next) => {
 
     // 9. Validate image URL
     if (
-      image !== undefined &&
-      (typeof image !== "string" ||
-        !image.trim() ||
-        !URL.canParse(image) ||
-        !["http:", "https:"].includes(new URL(image).protocol))
+      imageUrl !== undefined &&
+      (typeof imageUrl !== "string" ||
+        !imageUrl.trim() ||
+        !URL.canParse(imageUrl) ||
+        !["http:", "https:"].includes(new URL(imageUrl).protocol))
     ) {
       return res.status(400).json({
         success: false,
@@ -524,7 +524,7 @@ const updateProduct = async (req, res, next) => {
     if (description !== undefined) data.description = description.trim();
     if (price !== undefined) data.price = String(price);
     if (stock !== undefined) data.stock = Number(stock);
-    if (image !== undefined) data.imageUrl = image.trim();
+    if (imageUrl !== undefined) data.imageUrl = imageUrl.trim();
     if (category !== undefined) data.categoryId = categoryRecord.id;
 
     // 12. Update product in database
@@ -608,7 +608,7 @@ module.exports = {
   getProductById,
   createProduct,
   updateProduct,
-  deleteProduct
+  deleteProduct,
 };
 
 // ==========================================
@@ -650,5 +650,3 @@ module.exports = {
 // - Check whether product exists
 // - Soft delete product (isActive = false)
 // - Return success response
-
-// ==========================================

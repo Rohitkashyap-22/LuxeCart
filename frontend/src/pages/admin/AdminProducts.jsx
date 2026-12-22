@@ -10,20 +10,28 @@ const AdminProducts = () => {
   const [category, setCategory] = useState("allCategory");
   const [stock, setStock] = useState("allStock");
   const [showForm, setShowForm] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const [editID, setEditID] = useState(null);
+  const [itemDetails, setItemDetails] = useState({
+    name: "",
+    description: "",
+    price: "",
+    stock: "",
+    imageUrl: "",
+    category: "",
+  });
 
+  // GET PRODUCTS
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        setLoading(true);
         const response = await api.get("/products");
         const products = response.data.data;
-        const formattedProducts = products.map((product) => {
-          return {
-            ...product,
-            category: product.category.name,
-          };
-        });
+        const formattedProducts = products.map((product) => ({
+          ...product,
+          category: product.category.name,
+        }));
 
         setProductList(formattedProducts);
       } catch (error) {
@@ -36,15 +44,6 @@ const AdminProducts = () => {
 
     fetchProducts();
   }, []);
-
-  const [itemDetails, setItemDetails] = useState({
-    name: "",
-    description: "",
-    price: "",
-    stock: "",
-    imageUrl: "",
-    category: "",
-  });
 
   const handleForm = (e) => {
     setItemDetails((prev) => ({
@@ -81,16 +80,6 @@ const AdminProducts = () => {
     return matchSearch && matchCategory && matchStock;
   });
 
-  const deleteProduct = (deleteID) => {
-    if (editID === deleteID) {
-      clearForm();
-    }
-
-    const newProducts = productList.filter((item) => item.id !== deleteID);
-
-    setProductList(newProducts);
-  };
-
   const clearForm = () => {
     setItemDetails({
       name: "",
@@ -101,51 +90,106 @@ const AdminProducts = () => {
       category: "",
     });
 
+    setFormError("");
     setShowForm(false);
     setEditID(null);
   };
 
   const addProduct = () => {
     clearForm();
+    setDeleteError("");
     setShowForm(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setFormError("");
 
-    const itemID =
-      editID === null
-        ? Math.max(0, ...productList.map((item) => item.id)) + 1
-        : editID;
-
-    const newProduct = {
-      ...itemDetails,
-      id: itemID,
+    const productData = {
+      name: itemDetails.name,
+      description: itemDetails.description,
       price: Number(itemDetails.price),
       stock: Number(itemDetails.stock),
+      imageUrl: itemDetails.imageUrl,
+      category: itemDetails.category,
     };
 
+    // CREATE PRODUCT
     if (editID === null) {
-      setProductList([...productList, newProduct]);
-    } else {
-      const editedList = productList.map((item) =>
-        item.id === editID ? newProduct : item,
-      );
+      try {
+        const response = await api.post("/products", productData);
+        const responseData = response.data.data;
+        const createdProduct = {
+          ...responseData,
+          category: responseData.category.name,
+        };
+        setProductList((prev) => [...prev, createdProduct]);
+        clearForm();
+      } catch (error) {
+        console.log("Backend Error:", error.response?.data);
+        setFormError(
+          error.response?.data?.message || "Failed to create product",
+        );
+      }
 
-      setProductList(editedList);
+      return;
     }
 
-    clearForm();
+    // UPDATE PRODUCT
+    try {
+      const response = await api.put(`/products/${editID}`, productData);
+      const responseData = response.data.data;
+      const updatedProduct = {
+        ...responseData,
+        category: responseData.category.name,
+      };
+
+      // find the matching id and update new product in it
+      setProductList((prev) =>
+        prev.map((item) => (item.id === editID ? updatedProduct : item)),
+      );
+
+      clearForm();
+    } catch (error) {
+      console.log("Backend Error:", error.response?.data);
+      setFormError(error.response?.data?.message || "Failed to update product");
+    }
   };
 
   const editProduct = (product) => {
     setShowForm(true);
     setEditID(product.id);
+    setFormError("");
 
     setItemDetails({
-      ...product,
+      name: product.name,
       description: product.description || "",
+      price: product.price,
+      stock: product.stock,
+      imageUrl: product.imageUrl,
+      category: product.category,
     });
+  };
+
+  // DELETE PRODUCT
+  const deleteProduct = async (deleteID) => {
+    setDeleteError("");
+
+    try {
+      await api.delete(`/products/${deleteID}`);
+
+      // 2. Close form if the deleted product is being edited
+      if (editID === deleteID) {
+        clearForm();
+      }
+
+      // 3. Remove product from frontend list
+      setProductList((prev) => prev.filter((item) => item.id !== deleteID));
+    } 
+    catch (error) {
+      console.log("Backend Error:", error.response?.data);
+      setDeleteError(error.response?.data?.message || "Failed to delete product");
+    }
   };
 
   const inStock = productList.filter((item) => item.stock > 0).length;
@@ -168,6 +212,8 @@ const AdminProducts = () => {
           <h3 className="form-heading">
             {editID !== null ? "Update Product Details" : "Add Product Details"}
           </h3>
+
+          {formError && <p>{formError}</p>}
 
           <input
             type="text"
@@ -240,11 +286,9 @@ const AdminProducts = () => {
               Cancel
             </button>
 
-            {editID !== null ? (
-              <button type="submit">Update Product</button>
-            ) : (
-              <button type="submit">Add Product</button>
-            )}
+            <button type="submit">
+              {editID !== null ? "Update Product" : "Add Product"}
+            </button>
           </div>
         </form>
       )}
@@ -302,13 +346,16 @@ const AdminProducts = () => {
         </div>
       </div>
 
-      {/* Loading State */}
+      {/* LOADING STATE */}
       {loading && <p>Loading products...</p>}
 
-      {/* Error State */}
+      {/* ERROR STATE */}
       {!loading && error && <p>{error}</p>}
 
-      {/* Products Table */}
+      {/* DELETE STATE */}
+      {deleteError && <p>{deleteError}</p>}
+
+      {/* PRODUCTS TABLE */}
       {!loading && !error && (
         <div className="table-container">
           <table className="products-table">
@@ -341,6 +388,7 @@ const AdminProducts = () => {
 
                     <td className="actions">
                       <button onClick={() => editProduct(elem)}>Edit</button>
+
                       <button onClick={() => deleteProduct(elem.id)}>
                         Delete
                       </button>
