@@ -174,6 +174,8 @@ const AdminProducts = () => {
   // DELETE PRODUCT
   const deleteProduct = async (deleteID) => {
     setDeleteError("");
+    const confirmDelete = window.confirm("Are you sure you want to delete this product?")
+    if (!confirmDelete) { return }
 
     try {
       await api.delete(`/products/${deleteID}`);
