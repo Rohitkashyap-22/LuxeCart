@@ -3,6 +3,7 @@ const express = require("express");
 const app = express();
 const cors = require("cors");
 const productRoutes = require("./routes/productRoutes");
+const orderRoutes = require("./routes/orderRoutes");
 const loggerMiddleware = require("./middleware/loggerMiddleware");
 const adminMiddleware = require("./middleware/adminMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
@@ -50,6 +51,9 @@ app.post("/api/admin/test", adminMiddleware, (req, res) => {
 
 // Products API
 app.use("/api/products", productRoutes);
+
+// Orders API
+app.use("/api/orders", orderRoutes);
 
 // error middleware
 app.use(errorMiddleware);

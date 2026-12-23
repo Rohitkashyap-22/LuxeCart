@@ -138,7 +138,6 @@ model OrderItem {
   id          Int      @id @default(autoincrement())
   orderId     Int
   productId   Int
-
   productName String
   price       Decimal  @db.Decimal(10, 2)
   quantity    Int
