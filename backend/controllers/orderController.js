@@ -1,4 +1,4 @@
-const { Prisma } = require("@prisma/client");
+const { Prisma, OrderStatus } = require("@prisma/client");
 const prisma = require("../config/prisma");
 
 // ================= GET ALL ORDERS =================
@@ -306,7 +306,67 @@ const createOrder = async (req, res, next) => {
 
 // ================= UPDATE ORDER STATUS =================
 
-const updateOrderStatus = () => {};
+const updateOrderStatus = async (req, res, next) => {
+  try {
+    // GET ORDER ID
+    const orderId = Number(req.params.id);
+
+    // VALIDATE ORDER ID
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+    }
+
+    // GET STATUS FROM REQUEST BODY
+    const { status } = req.body;
+
+    // VALIDATE STATUS
+    if (!status || !Object.values(OrderStatus).includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order status",
+      });
+    }
+
+    // CHECK WHETHER ORDER EXISTS
+    const existingOrder = await prisma.order.findUnique({
+      where: {
+        id: orderId,
+      },
+    });
+
+    if (!existingOrder) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    // UPDATE ORDER STATUS
+    const updatedOrder = await prisma.order.update({
+      where: {
+        id: orderId,
+      },
+      data: {
+        status,
+      },
+      include: {
+        items: true,
+        payments: true,
+      },
+    });
+
+    // SEND RESPONSE
+    return res.status(200).json({
+      success: true,
+      data: updatedOrder,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // ================= GET MY ORDERS =================
 
