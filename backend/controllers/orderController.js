@@ -370,7 +370,30 @@ const updateOrderStatus = async (req, res, next) => {
 
 // ================= GET MY ORDERS =================
 
-const getMyOrders = () => {};
+const getMyOrders = async (req, res, next) => {
+  try {
+    const orders = await prisma.order.findMany({
+      where: {
+        userId: req.user.id,
+      },
+      include: {
+        items: true,
+        payments: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      count: orders.length,
+      data: orders,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // ================= EXPORTS =================
 
