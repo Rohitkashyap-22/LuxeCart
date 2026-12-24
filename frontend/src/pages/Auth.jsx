@@ -7,10 +7,9 @@ const Auth = ({ isLogin }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useContext(AuthContext);
-  
-  
+
   const [registerData, setRegisterData] = useState({
-    fullname: "",
+    name: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -45,16 +44,14 @@ const Auth = ({ isLogin }) => {
       return;
     }
 
-    // using login fxn from context 
     login({
-      fullname: matchedUser.fullname,
+      name: matchedUser.name,
       email: matchedUser.email,
     });
 
     alert("Login successful!");
     const redirectTo = location.state?.from || "/";
     navigate(redirectTo, { replace: true });
-
   };
 
   const handleRegisterSubmit = (e) => {
@@ -150,12 +147,12 @@ const Auth = ({ isLogin }) => {
         </form>
       ) : (
         <form className="auth-form" onSubmit={handleRegisterSubmit}>
-          <label htmlFor="fullname">Full Name</label>
+          <label htmlFor="name">Full Name</label>
           <input
             type="text"
-            name="fullname"
-            id="fullname"
-            value={registerData.fullname}
+            name="name"
+            id="name"
+            value={registerData.name}
             placeholder="Enter your name"
             required
             minLength={3}

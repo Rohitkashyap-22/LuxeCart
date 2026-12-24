@@ -1,0 +1,154 @@
+const prisma = require("../config/prisma");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+
+// ================= REGISTER =================
+const register = async (req, res, next) => {
+   try {
+      const { name, email, password, confirmPassword } = req.body;
+
+      // 1. Validate name
+      if (typeof name !== "string" || !name.trim()) {
+         return res.status(400).json({
+            success: false,
+            message: "Not a valid name",
+         });
+      }
+
+      // 2. Validate email
+      if (typeof email !== "string" || !email.trim()) {
+         return res.status(400).json({
+            success: false,
+            message: "Not a valid email",
+         });
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!emailRegex.test(normalizedEmail)) {
+         return res.status(400).json({
+            success: false,
+            message: "Invalid email format",
+         });
+      }
+
+      // 3. Validate password
+      if (typeof password !== "string" || !password.trim()) {
+         return res.status(400).json({
+            success: false,
+            message: "Not a valid password",
+         });
+      }
+
+      const passwordRegex =
+         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+      if (!passwordRegex.test(password)) {
+         return res.status(400).json({
+            success: false,
+            message:
+               "Password must contain at least 8 characters, one uppercase, one lowercase, one number and one special character",
+         });
+      }
+
+      // 4. Validate confirmPassword
+      if (typeof confirmPassword !== "string" || !confirmPassword.trim()) {
+         return res.status(400).json({
+            success: false,
+            message: "Not a valid confirmPassword",
+         });
+      }
+
+      // 5. Match passwords
+      if (password !== confirmPassword) {
+         return res.status(400).json({
+            success: false,
+            message: "Password and confirmPassword do not match",
+         });
+      }
+
+      // 6. Check if email already exists
+      const existingUser = await prisma.user.findUnique({
+         where: {
+            email: normalizedEmail,
+         },
+      });
+      if (existingUser) {
+         return res.status(409).json({
+            success: false,
+            message: "Email is already registered",
+         });
+      }
+
+      // 7. Hash password using bcrypt
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // 8. Create user in database
+      const newUser = await prisma.user.create({
+         data: {
+            name: name.trim(),
+            email: normalizedEmail,
+            password: hashedPassword,
+         },
+      });
+
+      // 9. Return success response
+      return res.status(201).json({
+         success: true,
+         message: "Registration successful",
+         data: {
+            id: newUser.id,
+            name: newUser.name,
+            email: newUser.email,
+            role: newUser.role,
+         },
+      });
+   } catch (error) {
+      next(error);
+   }
+};
+
+// ================= LOGIN =================
+const login = async (req, res, next) => {
+   try {
+      // 1. Get email and password from req.body
+      // 2. Validate required fields
+      // 3. Find user by email
+      // 4. Check if user exists
+      // 5. Compare password with stored hash using bcrypt
+      // 6. Generate JWT token
+      // 7. Set JWT in HttpOnly cookie
+      // 8. Return user details
+   } catch (error) {
+      next(error);
+   }
+};
+
+// ================= GET ME =================
+const getMe = async (req, res, next) => {
+   try {
+      // 1. Get user ID from req.user
+      // 2. Find user in database
+      // 3. Return user details
+   } catch (error) {
+      next(error);
+   }
+};
+
+// ================= LOGOUT =================
+const logout = async (req, res, next) => {
+   try {
+      // 1. Clear JWT cookie
+      // 2. Return logout success response
+   } catch (error) {
+      next(error);
+   }
+};
+
+module.exports = {
+   register,
+   login,
+   getMe,
+   logout,
+};
