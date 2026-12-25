@@ -189,10 +189,35 @@ const login = async (req, res, next) => {
 // ================= GET ME =================
 const getMe = async (req, res, next) => {
    try {
-      // 1. Get user ID from req.user
-      // 2. Find user in database
-      // 3. Return user details
-   } catch (error) {
+      // Get userID
+      const userId = req.user.id;
+
+      // find in DB
+      const user = await prisma.user.findUnique({
+         where: {
+            id: userId,
+         },
+         select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+         },
+      });
+
+      if (!user) {
+         return res.status(404).json({
+            success: false,
+            message: "User not found",
+         });
+      }
+
+      return res.status(200).json({
+         success: true,
+         user,
+      });
+   } 
+   catch (error) {
       next(error);
    }
 };
@@ -201,8 +226,18 @@ const getMe = async (req, res, next) => {
 const logout = async (req, res, next) => {
    try {
       // 1. Clear JWT cookie
-      // 2. Return logout success response
-   } catch (error) {
+      res.clearCookie("token", {
+         httpOnly: true,
+         secure: process.env.NODE_ENV === "production",
+         sameSite: "lax",
+      });
+      
+      return res.status(200).json({
+         success: true,
+         message: "Logout successful",
+      });
+   } 
+   catch (error) {
       next(error);
    }
 };
