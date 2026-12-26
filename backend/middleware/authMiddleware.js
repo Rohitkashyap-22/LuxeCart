@@ -22,6 +22,12 @@ const authMiddleware = async (req, res, next) => {
          where: {
             id: decoded.id,
          },
+         select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+         },
       });
 
       // 5. Check if user exists and attach user information to req.user
@@ -36,7 +42,14 @@ const authMiddleware = async (req, res, next) => {
 
       // 6. Allow request to continue to the next middleware/controller
       next();
-   } catch (error) {
+   } 
+   catch (error) {
+      if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError") {
+         return res.status(401).json({
+            success: false,
+            message: "Invalid or expired token",
+         });
+      }
       next(error);
    }
 };

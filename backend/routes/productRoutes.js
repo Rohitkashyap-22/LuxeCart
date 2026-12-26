@@ -1,13 +1,26 @@
 const express = require("express");
 const router = express.Router();
 
-const { getProducts, getProductById, createProduct, updateProduct, deleteProduct } = require("../controllers/productController");
+const {
+   getProducts,
+   getProductById,
+   createProduct,
+   updateProduct,
+   deleteProduct,
+} = require("../controllers/productController");
 
-router.get("/", getProducts);                                    // GET all products
-router.get("/:id", getProductById);                              // GET single product by ID
-router.post("/", createProduct);                                 // POST create product
-router.put("/:id", updateProduct);
-router.delete("/:id", deleteProduct);
+const authMiddleware = require("../middleware/authMiddleware");
+const adminMiddleware = require("../middleware/adminMiddleware");
 
-module.exports = router;      
-     
+// Public routes
+
+router.get("/", getProducts);
+router.get("/:id", getProductById);
+
+// Admin-only routes
+
+router.post("/", authMiddleware, adminMiddleware, createProduct);
+router.put("/:id", authMiddleware, adminMiddleware, updateProduct);
+router.delete("/:id", authMiddleware, adminMiddleware, deleteProduct);
+
+module.exports = router;

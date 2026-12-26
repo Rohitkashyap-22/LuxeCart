@@ -6,15 +6,21 @@ const ProtectedRoute = ({ children }) => {
   const { user, authLoading } = useContext(AuthContext);
   const location = useLocation();
 
+  // AUTHENTICATION REMANINING
   if (authLoading) return null;
 
-  return user ? children : (
-    <Navigate
-      to="/login"
-      state={{ from: location.pathname }}
-      replace
-    />
-  );
+  // USER = NOT EXIST
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+
+  // USER !=  ADMIN
+  if (user.role !== "ADMIN") {
+     return <Navigate to="/" replace />;
+  }
+
+  // USER = ADMIN
+  return children;
 };
 
 export default ProtectedRoute;
