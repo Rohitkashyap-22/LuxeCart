@@ -6,13 +6,14 @@ const cookieParser = require("cookie-parser");
 
 const app = express();
 
-const productRoutes = require("./routes/productRoutes");
-const orderRoutes = require("./routes/orderRoutes");
 const authRoutes = require("./routes/authRoutes");
+const cartRoutes = require("./routes/cartRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const productRoutes = require("./routes/productRoutes");
 
-const loggerMiddleware = require("./middleware/loggerMiddleware");
 const adminMiddleware = require("./middleware/adminMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
+const loggerMiddleware = require("./middleware/loggerMiddleware");
 
 const prisma = require("./config/prisma");
 
@@ -60,9 +61,10 @@ app.post("/api/admin/test", adminMiddleware, (req, res) => {
 });
 
 // ROUTES
-app.use("/api/products", productRoutes);  
-app.use("/api/orders", orderRoutes);      
 app.use("/api/auth", authRoutes);         
+app.use("/api/cart", cartRoutes);
+app.use("/api/orders", orderRoutes);      
+app.use("/api/products", productRoutes);  
 
 // ERROR MIDDLEWARE
 app.use(errorMiddleware);
