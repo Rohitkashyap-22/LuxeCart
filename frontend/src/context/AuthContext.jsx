@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState } from "react";
-import api from "../api/axios";
+import api from "../services/api";
 const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
