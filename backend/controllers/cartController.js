@@ -150,7 +150,96 @@ const addToCart = async (req, res, next) => {
 
 // ================= UPDATE CART ITEM =================
 
-const updateCartItem = () => {};
+
+const updateCartItem = async (req, res, next) => {
+   try {
+      // Get CartItem ID from URL and updated quantity from request body
+      const cartItemId = Number(req.params.id);
+      const quantity = Number(req.body.quantity);
+
+      // Validate CartItem ID
+      if (!Number.isInteger(cartItemId) || cartItemId <= 0) {
+         return res.status(400).json({
+            success: false,
+            message: "Invalid cart item ID",
+         });
+      }
+
+      // Validate quantity
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+         return res.status(400).json({
+            success: false,
+            message: "Quantity must be a positive integer",
+         });
+      }
+
+      // Find the cart item
+      const cartItem = await prisma.cartItem.findUnique({
+         where: {
+            id: cartItemId,
+         },
+         include: {
+            cart: true,
+            product: true,
+         },
+      });
+
+      // Check whether cart item exists
+      if (!cartItem) {
+         return res.status(404).json({
+            success: false,
+            message: "Cart item not found",
+         });
+      }
+
+      // Verify that the cart belongs to the logged-in user
+      if (cartItem.cart.userId !== req.user.id) {
+         return res.status(403).json({
+            success: false,
+            message: "Cart item does not belong to the logged-in user",
+         });
+      }
+
+      // Check whether the product is active
+      if (!cartItem.product.isActive) {
+         return res.status(400).json({
+            success: false,
+            message: "Product is not available",
+         });
+      }
+
+      // Check whether requested quantity is within available stock
+      if (quantity > cartItem.product.stock) {
+         return res.status(400).json({
+            success: false,
+            message: "Requested quantity exceeds available stock",
+         });
+      }
+
+      // Update the cart item's quantity
+      const updatedCartItem = await prisma.cartItem.update({
+         where: {
+            id: cartItemId,
+         },
+         data: {
+            quantity: quantity,
+         },
+         include: {
+            product: true,
+         },
+      });
+
+      return res.status(200).json({
+         success: true,
+         message: "Cart item updated successfully",
+         data: updatedCartItem,
+      });
+   } 
+   catch (error) {
+      next(error);
+   }
+};
+
 
 // ================= REMOVE CART ITEM =================
 
