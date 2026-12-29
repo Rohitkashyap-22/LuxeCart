@@ -150,7 +150,6 @@ const addToCart = async (req, res, next) => {
 
 // ================= UPDATE CART ITEM =================
 
-
 const updateCartItem = async (req, res, next) => {
    try {
       // Get CartItem ID from URL and updated quantity from request body
@@ -165,7 +164,7 @@ const updateCartItem = async (req, res, next) => {
          });
       }
 
-      // Validate quantity
+      // Validate quantity (must be greater than 0)
       if (!Number.isInteger(quantity) || quantity <= 0) {
          return res.status(400).json({
             success: false,
@@ -173,7 +172,7 @@ const updateCartItem = async (req, res, next) => {
          });
       }
 
-      // Find the cart item
+      // Find CartItem along with its associated Cart and Product
       const cartItem = await prisma.cartItem.findUnique({
          where: {
             id: cartItemId,
@@ -184,7 +183,7 @@ const updateCartItem = async (req, res, next) => {
          },
       });
 
-      // Check whether cart item exists
+      // Check whether CartItem exists
       if (!cartItem) {
          return res.status(404).json({
             success: false,
@@ -192,7 +191,7 @@ const updateCartItem = async (req, res, next) => {
          });
       }
 
-      // Verify that the cart belongs to the logged-in user
+      // Verify CartItem ownership
       if (cartItem.cart.userId !== req.user.id) {
          return res.status(403).json({
             success: false,
@@ -200,7 +199,7 @@ const updateCartItem = async (req, res, next) => {
          });
       }
 
-      // Check whether the product is active
+      // Check whether product is active
       if (!cartItem.product.isActive) {
          return res.status(400).json({
             success: false,
@@ -208,7 +207,7 @@ const updateCartItem = async (req, res, next) => {
          });
       }
 
-      // Check whether requested quantity is within available stock
+      // Check available product stock
       if (quantity > cartItem.product.stock) {
          return res.status(400).json({
             success: false,
@@ -216,7 +215,7 @@ const updateCartItem = async (req, res, next) => {
          });
       }
 
-      // Update the cart item's quantity
+      // Update CartItem quantity
       const updatedCartItem = await prisma.cartItem.update({
          where: {
             id: cartItemId,
@@ -234,16 +233,66 @@ const updateCartItem = async (req, res, next) => {
          message: "Cart item updated successfully",
          data: updatedCartItem,
       });
-   } 
-   catch (error) {
+   } catch (error) {
       next(error);
    }
 };
 
-
 // ================= REMOVE CART ITEM =================
 
-const removeCartItem = () => {};
+const removeCartItem = async (req, res, next) => {
+   try {
+      const cartItemId = Number(req.params.id);
+
+      // Validate CartItem ID
+      if (!Number.isInteger(cartItemId) || cartItemId <= 0) {
+         return res.status(400).json({
+            success: false,
+            message: "Invalid cart item ID",
+         });
+      }
+
+      // Find CartItem and its associated Cart
+      const cartItem = await prisma.cartItem.findUnique({
+         where: {
+            id: cartItemId,
+         },
+         include: {
+            cart: true,
+         },
+      });
+
+      // Check whether CartItem exists
+      if (!cartItem) {
+         return res.status(404).json({
+            success: false,
+            message: "Cart item not found",
+         });
+      }
+
+      // Verify that CartItem belongs to the logged-in user
+      if (cartItem.cart.userId !== req.user.id) {
+         return res.status(403).json({
+            success: false,
+            message: "Cart item does not belong to the logged-in user",
+         });
+      }
+
+      // Delete CartItem from database
+      await prisma.cartItem.delete({
+         where: {
+            id: cartItemId,
+         },
+      });
+
+      return res.status(200).json({
+         success: true,
+         message: "Cart item removed successfully",
+      });   
+   } catch (error) {
+      next(error);
+   }
+};
 
 // ================= EXPORTS =================
 
