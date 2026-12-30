@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const upload = require("../middleware/uploadMiddleware");
 
 const {
    getProducts,
@@ -19,8 +20,22 @@ router.get("/:id", getProductById);
 
 // Admin-only routes
 
-router.post("/", authMiddleware, adminMiddleware, createProduct);
-router.put("/:id", authMiddleware, adminMiddleware, updateProduct);
+router.post(
+   "/",
+   authMiddleware,
+   adminMiddleware,
+   upload.single("image"),
+   createProduct,
+);
+
+router.put(
+   "/:id",
+   authMiddleware,
+   adminMiddleware,
+   upload.single("image"),
+   updateProduct,
+);
+
 router.delete("/:id", authMiddleware, adminMiddleware, deleteProduct);
 
 module.exports = router;

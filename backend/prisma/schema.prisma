@@ -49,22 +49,25 @@ model User {
 // ---------------- PRODUCT ----------------
 
 model Product {
-  id          Int      @id @default(autoincrement())
-  name        String
-  description String
-  price       Decimal  @db.Decimal(10, 2)
-  imageUrl    String
-  stock       Int
-  isActive    Boolean  @default(true)
+  id             Int      @id @default(autoincrement())
+  name           String
+  description    String
+  price          Decimal  @db.Decimal(10, 2)
 
-  categoryId  Int
-  category    Category @relation(fields: [categoryId], references: [id])
+  imageUrl       String
+  imagePublicId  String?
 
-  cartItems   CartItem[]
-  orderItems  OrderItem[]
+  stock          Int
+  isActive       Boolean  @default(true)
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  categoryId     Int
+  category       Category @relation(fields: [categoryId], references: [id])
+
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 // ---------------- CATEGORY ----------------

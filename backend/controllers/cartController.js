@@ -41,7 +41,6 @@ const getCart = async (req, res, next) => {
 
 const addToCart = async (req, res, next) => {
    try {
-      // Get logged-in user ID from authMiddleware
       const userId = req.user.id;
       const productId = Number(req.body.productId);
       const quantity = Number(req.body.quantity ?? 1);
@@ -54,7 +53,7 @@ const addToCart = async (req, res, next) => {
          });
       }
 
-      // Validate requested quantity
+      // Validate quantity
       if (!Number.isInteger(quantity) || quantity <= 0) {
          return res.status(400).json({
             success: false,
@@ -62,12 +61,11 @@ const addToCart = async (req, res, next) => {
          });
       }
 
-      // Find product in database
+      // Check whether product exists and is active
       const product = await prisma.product.findUnique({
          where: { id: productId },
       });
 
-      // Check whether product exists and is active
       if (!product || !product.isActive) {
          return res.status(404).json({
             success: false,
@@ -75,39 +73,27 @@ const addToCart = async (req, res, next) => {
          });
       }
 
-      // Find cart belonging to logged-in user
-      const cart = await prisma.cart.findUnique({
+      // Find existing cart or create a new one
+      const cart = await prisma.cart.upsert({
          where: { userId },
+         update: {},
+         create: { userId },
       });
 
-      let cartId;
-
-      // Create a cart if it does not exist
-      if (!cart) {
-         const newCart = await prisma.cart.create({
-            data: { userId },
-         });
-
-         cartId = newCart.id;
-      } else {
-         // Use existing cart ID
-         cartId = cart.id;
-      }
-
-      // Check whether this product already exists in this cart
+      // Find existing cart item
       const cartItem = await prisma.cartItem.findUnique({
          where: {
             cartId_productId: {
-               cartId,
+               cartId: cart.id,
                productId,
             },
          },
       });
 
-      // Calculate final quantity after adding the product
+      // Calculate final quantity
       const newQuantity = (cartItem?.quantity || 0) + quantity;
 
-      // check if quantity does not exceed stock
+      // Check available stock
       if (newQuantity > product.stock) {
          return res.status(400).json({
             success: false,
@@ -115,33 +101,28 @@ const addToCart = async (req, res, next) => {
          });
       }
 
-      if (cartItem) {
-         // If product exists, update its quantity
-         await prisma.cartItem.update({
-            where: {
-               cartId_productId: {
-                  cartId,
-                  productId,
-               },
-            },
-            data: {
-               quantity: newQuantity,
-            },
-         });
-      } else {
-         // If product does not exist, create a new cart item
-         await prisma.cartItem.create({
-            data: {
-               cartId,
+      // Update existing item or create a new item
+      const updatedCartItem = await prisma.cartItem.upsert({
+         where: {
+            cartId_productId: {
+               cartId: cart.id,
                productId,
-               quantity,
             },
-         });
-      }
+         },
+         update: {
+            quantity: newQuantity,
+         },
+         create: {
+            cartId: cart.id,
+            productId,
+            quantity,
+         },
+      });
 
       return res.status(200).json({
          success: true,
          message: "Product added to cart successfully",
+         data: updatedCartItem,
       });
    } catch (error) {
       next(error);
