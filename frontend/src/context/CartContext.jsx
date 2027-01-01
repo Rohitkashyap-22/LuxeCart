@@ -1,67 +1,96 @@
-import { useState, createContext } from "react";
+import { useState, createContext, useEffect } from "react";
+import api from "../services/api";
 
 const CartContext = createContext();
 
 const CartProvider = ({ children }) => {
-  const [cartItems, setCartItems] = useState([]);
+   const [cartItems, setCartItems] = useState([]);
 
-  // Add a product to cart or increase its quantity if it already exists
-  const addToCart = (product) => {
-    const existingItem = cartItems.find((item) => item.id === product.id);
+   const fetchCart = async () => {
+      try {
+         const response = await api.get("/cart");
 
-    let newCartItems;
+         const items = response.data.data.items.map((item) => ({
+            id: item.product.id,
+            cartItemId: item.id,
+            name: item.product.name,
+            price: Number(item.product.price),
+            image: item.product.imageUrl,
+            quantity: item.quantity,
+         }));
 
-    if (existingItem) {
-      // Increase quantity of the existing product
-      newCartItems = cartItems.map((elem) =>
-        elem.id === product.id
-          ? { ...elem, quantity: elem.quantity + 1 }
-          : elem,
-      );
-    } else {
-      // Add new product with initial quantity of 1
-      newCartItems = [...cartItems, { ...product, quantity: 1 }];
-    }
-
-    setCartItems(newCartItems);
-  };
-
-  // Decrease product quantity and remove it if quantity becomes 0
-  const minusToCart = (product) => {
-    let newCartItems = cartItems.map((elem) => {
-      if (elem.id === product.id) {
-        return { ...elem, quantity: elem.quantity - 1 };
+         setCartItems(items);
+      } 
+      catch (error) {
+         console.error("Failed to fetch cart:", error);
       }
+   };
 
-      return elem;
-    });
+   useEffect(() => {
+      fetchCart();
+   }, []);
 
-    // Keep only products with quantity greater than 0
-    newCartItems = newCartItems.filter((elem) => elem.quantity > 0);
+   // Add a product to cart
+   const addToCart = async (product) => {
+      try {
+         // send new product details to backend
+         await api.post("/cart", {
+            productId: product.id,
+            quantity: 1,
+         });
 
-    setCartItems(newCartItems);
-  };
+         // fetch the new product list and re-render the new list
+         await fetchCart()
+      } 
+      catch (error) {
+         console.error("Failed to add product to cart:", error);
+      }
+   };
 
-  // Remove a product completely from the cart
-  const removeFromCart = (product) => {
-    const newCartItems = cartItems.filter((elem) => elem.id !== product.id);
+   // Decrease product quantity and remove it if quantity becomes 0
+   const minusToCart = async (product) => {
+      try {
+         if (product.quantity === 1) {
+            await api.delete(`/cart/${product.cartItemId}`);
+         } else {
+            await api.put(`/cart/${product.cartItemId}`, {
+               quantity: product.quantity - 1,
+            });
+         }
 
-    setCartItems(newCartItems);
-  };
+         // fetch the new product list and re-render the new list
+         await fetchCart();
+      } 
+      catch (error) {
+         console.error("Failed to update cart:", error);
+      }
+   };
 
-  return (
-    <CartContext.Provider
-      value={{
-        cartItems,
-        setCartItems,
-        addToCart,
-        minusToCart,
-        removeFromCart,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
-  );
+   // Remove a product completely from the cart
+   const removeFromCart = async (product) => {
+      try {
+         await api.delete(`/cart/${product.cartItemId}`);
+
+         // fetch the new product list and re-render the new list
+         await fetchCart();
+      } 
+      catch (error) {
+         console.error("Failed to remove product:", error);
+      }
+   };
+
+   return (
+      <CartContext.Provider
+         value={{
+            cartItems,
+            addToCart,
+            minusToCart,
+            removeFromCart,
+         }}
+      >
+         {children}
+      </CartContext.Provider>
+   );
 };
 
 export { CartContext, CartProvider };
